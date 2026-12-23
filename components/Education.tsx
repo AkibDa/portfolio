@@ -1,63 +1,61 @@
 import React from 'react';
-import { GraduationCap, Award } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { EDUCATION, CERTIFICATIONS } from '../constants';
 
 const Education: React.FC = () => {
   return (
     <section
       id="education"
-      className="py-20 px-6 lg:px-24 bg-white dark:bg-gray-950 transition-colors duration-300 scroll-mt-24"
+      className="py-14 md:py-20 px-6 border-b border-border scroll-mt-20"
     >
-      <div className="max-w-6xl mx-auto space-y-10">
-        <div className="space-y-2">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white">
-            Education &amp; Certifications
-          </h2>
-        </div>
+      <div className="max-w-site mx-auto space-y-8">
+        <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-ink text-left">
+          Education &amp; certifications
+        </h2>
 
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-          <div className="lg:col-span-2 p-6 bg-gray-50 dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 space-y-3">
-            <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400">
-              <GraduationCap size={18} aria-hidden="true" />
-              <h3 className="text-sm font-bold uppercase tracking-wider">Education</h3>
-            </div>
-            <p className="text-lg font-bold text-gray-900 dark:text-white leading-snug">
+        <motion.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.35 }}
+          className="grid grid-cols-1 lg:grid-cols-5 gap-6"
+        >
+          <div className="lg:col-span-2 p-6 bg-surface rounded-xl border border-border space-y-2.5">
+            <h3 className="font-mono text-xs font-medium uppercase tracking-wider text-accent">
+              Education
+            </h3>
+            <p className="text-base md:text-lg font-bold text-ink leading-snug">
               {EDUCATION.degree}
             </p>
-            <p className="text-gray-700 dark:text-gray-300">
-              {EDUCATION.institution}
-            </p>
-            <p className="text-sm text-gray-600 dark:text-gray-400">
+            <p className="text-sm text-ink/90">{EDUCATION.institution}</p>
+            <p className="font-mono text-xs text-muted pt-1">
               {EDUCATION.location} · Expected {EDUCATION.expected}
             </p>
           </div>
 
-          <div className="lg:col-span-3 p-6 bg-gray-50 dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 space-y-4">
-            <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400">
-              <Award size={18} aria-hidden="true" />
-              <h3 className="text-sm font-bold uppercase tracking-wider">Certifications</h3>
-            </div>
-            <ul className="divide-y divide-gray-200 dark:divide-gray-800">
+          <div className="lg:col-span-3 p-6 bg-surface rounded-xl border border-border space-y-3">
+            <h3 className="font-mono text-xs font-medium uppercase tracking-wider text-accent">
+              Certifications
+            </h3>
+            <ul className="divide-y divide-border">
               {CERTIFICATIONS.map((cert) => (
                 <li
                   key={`${cert.issuer}-${cert.title}`}
-                  className="py-3 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1"
+                  className="py-3 first:pt-1 last:pb-0 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1"
                 >
-                  <p className="text-gray-800 dark:text-gray-200">
-                    <span className="font-semibold text-gray-900 dark:text-white">
-                      {cert.issuer}:
-                    </span>{' '}
+                  <p className="text-sm text-ink/90">
+                    <span className="font-semibold text-ink">{cert.issuer}:</span>{' '}
                     {cert.title}
                     {cert.platform ? `, ${cert.platform}` : ''}
                   </p>
-                  <span className="text-sm text-gray-600 dark:text-gray-400 shrink-0">
+                  <span className="font-mono text-xs text-muted shrink-0">
                     {cert.date}
                   </span>
                 </li>
               ))}
             </ul>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

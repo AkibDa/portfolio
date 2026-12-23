@@ -2,14 +2,59 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: 'Inter', sans-serif;
-  scroll-behavior: smooth;
+:root {
+  --bg: #FAFAF8;
+  --surface: #FFFFFF;
+  --text: #14161C;
+  --muted: #555D6B;
+  --accent: #4338CA;
+  --accent-fg: #FFFFFF;
+  --accent-soft: #EEF2FF;
+  --border: #E4E6EC;
 }
 
-.glass {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+.dark {
+  --bg: #0B0D12;
+  --surface: #12151C;
+  --text: #E8EAF0;
+  --muted: #9AA3B2;
+  --accent: #8B93FF;
+  --accent-fg: #0B0D12;
+  --accent-soft: rgba(139, 147, 255, 0.12);
+  --border: #232836;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

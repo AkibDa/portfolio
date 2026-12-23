@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { ExternalLink } from 'lucide-react';
 import { FEATURED_PROJECTS } from '../constants';
 import { ContribDiagram, OrcaDiagram } from './ArchitectureDiagrams';
@@ -7,31 +8,36 @@ const FeaturedProjects: React.FC = () => {
   return (
     <section
       id="projects"
-      className="py-20 px-6 lg:px-24 bg-white dark:bg-gray-950 transition-colors duration-300 scroll-mt-24"
+      className="py-14 md:py-20 px-6 border-b border-border scroll-mt-20"
     >
-      <div className="max-w-6xl mx-auto space-y-12">
-        <div className="space-y-2">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white">
-            Featured Projects
+      <div className="max-w-site mx-auto space-y-10">
+        <div className="space-y-2 text-left">
+          <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-ink">
+            Featured projects
           </h2>
-          <p className="text-gray-600 dark:text-gray-400 max-w-2xl">
+          <p className="text-muted max-w-2xl">
             Two measured systems across code retrieval and multi-agent orchestration.
           </p>
         </div>
 
-        <div className="space-y-10">
+        <div className="space-y-8">
           {FEATURED_PROJECTS.map((project) => (
-            <article
+            <motion.article
               key={project.id}
-              className="p-6 md:p-8 bg-gray-50 dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 space-y-8"
+              id={`project-${project.id}`}
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.35 }}
+              className="p-6 md:p-8 bg-surface rounded-xl border border-border space-y-7 scroll-mt-24"
             >
               {/* Header */}
               <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                 <div className="space-y-1">
-                  <h3 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white">
+                  <h3 className="text-xl md:text-2xl font-bold tracking-tight text-ink">
                     {project.title}
                   </h3>
-                  <p className="text-base text-gray-600 dark:text-gray-400">
+                  <p className="text-sm md:text-base text-muted">
                     {project.subtitle}
                   </p>
                 </div>
@@ -39,9 +45,9 @@ const FeaturedProjects: React.FC = () => {
                   href={project.link}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 border border-gray-200 dark:border-gray-700 text-sm font-semibold hover:border-indigo-500 transition-colors shrink-0 self-start"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-bg text-ink border border-border text-sm font-medium hover:border-accent hover:text-accent transition-colors shrink-0 self-start"
                 >
-                  View repo <ExternalLink size={15} aria-hidden="true" />
+                  View repo <ExternalLink size={14} aria-hidden="true" />
                 </a>
               </div>
 
@@ -50,17 +56,17 @@ const FeaturedProjects: React.FC = () => {
                 {project.metrics.map((metric) => (
                   <div
                     key={`${project.id}-${metric.label}`}
-                    className="p-4 rounded-xl bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800"
+                    className="p-4 rounded-xl bg-bg border border-border"
                   >
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-3xl font-bold text-indigo-700 dark:text-indigo-400">
+                    <div className="flex items-baseline gap-2.5">
+                      <span className="font-mono text-2xl md:text-3xl font-semibold text-accent">
                         {metric.value}
                       </span>
-                      <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                      <span className="text-sm font-semibold text-ink">
                         {metric.label}
                       </span>
                     </div>
-                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                    <p className="font-mono text-xs text-muted mt-1.5">
                       {metric.qualifier}
                     </p>
                   </div>
@@ -70,19 +76,19 @@ const FeaturedProjects: React.FC = () => {
               {/* Problem / Approach / Result */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="space-y-2">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
+                  <h4 className="font-mono text-xs font-medium uppercase tracking-wider text-accent">
                     Problem
                   </h4>
-                  <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                  <p className="text-sm text-ink/90 leading-relaxed">
                     {project.problem}
                   </p>
                 </div>
 
                 <div className="space-y-2">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
+                  <h4 className="font-mono text-xs font-medium uppercase tracking-wider text-accent">
                     Approach
                   </h4>
-                  <ul className="space-y-1.5 text-sm text-gray-700 dark:text-gray-300 list-disc pl-4 leading-relaxed">
+                  <ul className="space-y-1.5 text-sm text-ink/90 list-disc pl-4 leading-relaxed">
                     {project.approach.map((item) => (
                       <li key={item}>{item}</li>
                     ))}
@@ -90,10 +96,10 @@ const FeaturedProjects: React.FC = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
+                  <h4 className="font-mono text-xs font-medium uppercase tracking-wider text-accent">
                     Result
                   </h4>
-                  <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                  <p className="text-sm text-ink/90 leading-relaxed">
                     {project.result}
                   </p>
                 </div>
@@ -101,7 +107,7 @@ const FeaturedProjects: React.FC = () => {
 
               {/* Architecture Diagram */}
               <div className="space-y-2">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
+                <h4 className="font-mono text-xs font-medium uppercase tracking-wider text-accent">
                   Architecture
                 </h4>
                 {project.id === 'contrib' ? (
@@ -116,13 +122,13 @@ const FeaturedProjects: React.FC = () => {
                 {project.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="px-3 py-1 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 text-xs font-semibold rounded-md border border-gray-200 dark:border-gray-700"
+                    className="font-mono px-2.5 py-1 bg-bg text-muted text-xs font-medium rounded-md border border-border"
                   >
                     {tag}
                   </span>
                 ))}
               </div>
-            </article>
+            </motion.article>
           ))}
         </div>
       </div>

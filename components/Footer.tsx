@@ -4,88 +4,88 @@ import { PERSONAL_INFO } from '../constants';
 
 const Footer: React.FC = () => {
   return (
-    <footer className="bg-gray-950 text-white py-16 px-6 lg:px-24">
-      <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between gap-12">
-        <div className="space-y-4 max-w-md">
-          <h2 className="text-2xl font-bold">{PERSONAL_INFO.name}</h2>
-          <p className="text-gray-400">
+    <footer className="bg-bg text-ink py-12 px-6">
+      <div className="max-w-site mx-auto flex flex-col md:flex-row justify-between gap-10">
+        <div className="space-y-3 max-w-md">
+          <h2 className="text-base font-bold text-ink">{PERSONAL_INFO.name}</h2>
+          <p className="text-sm text-muted">
             AI Engineer focused on multi-agent systems, code search, and measurable evaluation in Python.
           </p>
-          <div className="flex gap-3">
+          <div className="flex gap-2 pt-1">
             <a
               href={`mailto:${PERSONAL_INFO.email}`}
               aria-label="Send email"
-              className="p-2.5 bg-white/5 hover:bg-white/10 rounded-full transition-colors text-gray-300 hover:text-white"
+              className="p-2 bg-surface border border-border hover:border-accent hover:text-accent rounded-lg transition-colors text-muted"
             >
-              <Mail size={18} aria-hidden="true" />
+              <Mail size={16} aria-hidden="true" />
             </a>
             <a
               href={PERSONAL_INFO.linkedin}
               target="_blank"
               rel="noreferrer"
               aria-label="LinkedIn profile"
-              className="p-2.5 bg-white/5 hover:bg-white/10 rounded-full transition-colors text-gray-300 hover:text-white"
+              className="p-2 bg-surface border border-border hover:border-accent hover:text-accent rounded-lg transition-colors text-muted"
             >
-              <Linkedin size={18} aria-hidden="true" />
+              <Linkedin size={16} aria-hidden="true" />
             </a>
             <a
               href={PERSONAL_INFO.github}
               target="_blank"
               rel="noreferrer"
               aria-label="GitHub profile"
-              className="p-2.5 bg-white/5 hover:bg-white/10 rounded-full transition-colors text-gray-300 hover:text-white"
+              className="p-2 bg-surface border border-border hover:border-accent hover:text-accent rounded-lg transition-colors text-muted"
             >
-              <Github size={18} aria-hidden="true" />
+              <Github size={16} aria-hidden="true" />
             </a>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-12 md:gap-20">
-          <div className="space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-indigo-400">
+        <div className="grid grid-cols-2 gap-12 md:gap-16">
+          <div className="space-y-3">
+            <h3 className="font-mono text-xs font-medium uppercase tracking-wider text-muted">
               Navigation
             </h3>
-            <ul className="space-y-3 text-sm">
+            <ul className="space-y-2 text-sm">
               <li>
-                <a href="#home" className="text-gray-300 hover:text-white transition-colors">
+                <a href="#home" className="text-muted hover:text-ink transition-colors">
                   Home
                 </a>
               </li>
               <li>
-                <a href="#projects" className="text-gray-300 hover:text-white transition-colors">
+                <a href="#projects" className="text-muted hover:text-ink transition-colors">
                   Projects
                 </a>
               </li>
               <li>
-                <a href="#experience" className="text-gray-300 hover:text-white transition-colors">
+                <a href="#experience" className="text-muted hover:text-ink transition-colors">
                   Experience
                 </a>
               </li>
               <li>
-                <a href="#skills" className="text-gray-300 hover:text-white transition-colors">
+                <a href="#skills" className="text-muted hover:text-ink transition-colors">
                   Skills
                 </a>
               </li>
               <li>
-                <a href="#contact" className="text-gray-300 hover:text-white transition-colors">
+                <a href="#contact" className="text-muted hover:text-ink transition-colors">
                   Contact
                 </a>
               </li>
             </ul>
           </div>
-          <div className="space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-indigo-400">
+          <div className="space-y-3">
+            <h3 className="font-mono text-xs font-medium uppercase tracking-wider text-muted">
               Links
             </h3>
-            <ul className="space-y-3 text-sm">
+            <ul className="space-y-2 text-sm">
               <li>
                 <a
                   href={PERSONAL_INFO.resume}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-gray-300 hover:text-white transition-colors inline-flex items-center gap-1.5"
+                  className="text-muted hover:text-ink transition-colors inline-flex items-center gap-1.5"
                 >
-                  Resume <ExternalLink size={14} aria-hidden="true" />
+                  Resume <ExternalLink size={13} aria-hidden="true" />
                 </a>
               </li>
               <li>
@@ -93,7 +93,7 @@ const Footer: React.FC = () => {
                   href={PERSONAL_INFO.linkedin}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-gray-300 hover:text-white transition-colors"
+                  className="text-muted hover:text-ink transition-colors"
                 >
                   LinkedIn
                 </a>
@@ -103,7 +103,7 @@ const Footer: React.FC = () => {
                   href={PERSONAL_INFO.github}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-gray-300 hover:text-white transition-colors"
+                  className="text-muted hover:text-ink transition-colors"
                 >
                   GitHub
                 </a>
@@ -113,8 +113,8 @@ const Footer: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto pt-12 mt-12 border-t border-white/10 text-gray-400 text-sm">
-        &copy; {new Date().getFullYear()} {PERSONAL_INFO.name}.
+      <div className="max-w-site mx-auto pt-8 mt-10 border-t border-border text-muted text-xs font-mono">
+        &copy; {new Date().getFullYear()} {PERSONAL_INFO.name}
       </div>
     </footer>
   );
