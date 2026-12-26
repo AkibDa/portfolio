@@ -39,7 +39,7 @@ interface ContribSearchDemoProps {
 const ContribSearchDemo: React.FC<ContribSearchDemoProps> = ({ isDarkMode }) => {
   const [query, setQuery] = useState<string>(CONTRIB_EXAMPLE_QUERIES[0]);
   const slotRef = useRef<HTMLDivElement>(null);
-  const { isActive, markFailed } = useWebGLSlot('contrib-retrieval', slotRef);
+  const { isActive, canUse3D, markFailed } = useWebGLSlot('contrib-retrieval', slotRef);
 
   const results: BM25Result[] = useMemo(
     () => searchContribSample(query),
@@ -100,25 +100,32 @@ const ContribSearchDemo: React.FC<ContribSearchDemoProps> = ({ isDarkMode }) => 
           </div>
         </div>
 
-        {/* 3D ranked cards scene (desktop + WebGL active slot only) */}
-        {isActive ? (
-          <Suspense
-            fallback={
-              <div className="h-[230px] rounded-xl border border-border bg-surface flex items-center justify-center font-mono text-xs text-muted">
-                Loading 3D retrieval view…
-              </div>
-            }
-          >
-            <LazyContribRetrieval3D
-              results={results}
-              isDarkMode={isDarkMode}
-              onWebGLFail={markFailed}
-            />
-          </Suspense>
+        {/* 3D ranked cards scene (desktop & mobile; static notice only for reduced motion or no WebGL) */}
+        {canUse3D ? (
+          isActive ? (
+            <Suspense
+              fallback={
+                <div className="h-[700px] md:h-[360px] rounded-xl border border-border bg-surface flex items-center justify-center font-mono text-xs text-muted">
+                  Loading 3D retrieval view…
+                </div>
+              }
+            >
+              <LazyContribRetrieval3D
+                results={results}
+                isDarkMode={isDarkMode}
+                onWebGLFail={markFailed}
+              />
+            </Suspense>
+          ) : (
+            <div className="h-[700px] md:h-[360px] rounded-xl border border-border bg-surface px-4 py-3 font-mono text-[11px] text-muted flex flex-col items-center justify-center text-center gap-1">
+              <span>BM25 over 8 real files from AkibDa/Contrib (top 5 ranked below)</span>
+              <span>3D card view pauses while off screen or another canvas is active</span>
+            </div>
+          )
         ) : (
           <div className="rounded-lg border border-border bg-surface px-3 py-2 font-mono text-[11px] text-muted flex flex-wrap items-center justify-between gap-2">
             <span>BM25 over 8 real files from AkibDa/Contrib (top 5 ranked below)</span>
-            <span>3D card view pauses off screen / on mobile</span>
+            <span>Static view (reduced motion or no WebGL)</span>
           </div>
         )}
 

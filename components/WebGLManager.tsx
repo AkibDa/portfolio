@@ -108,7 +108,6 @@ export const WebGLProvider: React.FC<{ children: React.ReactNode }> = ({
     let bestRatio = 0.05;
 
     for (const id of SLOT_PRIORITY) {
-      if (id === 'contrib-retrieval' && !canUse3D) continue;
       if (failedSlots[id]) continue;
       const r = ratios[id] ?? 0;
       if (r > bestRatio) {
@@ -161,7 +160,7 @@ export function useWebGLSlot(
   }, [id, ref, reportVisibility]);
 
   const markFailed = useCallback(() => markSlotFailed(id), [id, markSlotFailed]);
-  const allowed = id === 'contrib-retrieval' ? canUse3D : canUseHero3D;
+  const allowed = canUseHero3D;
 
   return {
     isActive: allowed && activeSlot === id,
