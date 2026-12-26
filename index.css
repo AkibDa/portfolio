@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #FAFAF8;
+  --surface: #FFFFFF;
+  --text: #14161C;
+  --muted: #555D6B;
+  --accent: #4338CA;
+  --accent-fg: #FFFFFF;
+  --accent-soft: #EEF2FF;
+  --border: #E4E6EC;
+}
+
+.dark {
+  --bg: #0B0D12;
+  --surface: #12151C;
+  --text: #E8EAF0;
+  --muted: #9AA3B2;
+  --accent: #8B93FF;
+  --accent-fg: #0B0D12;
+  --accent-soft: rgba(139, 147, 255, 0.12);
+  --border: #232836;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.hero-bg {
+  background-image:
+    radial-gradient(ellipse 65% 55% at 72% 28%, rgba(67, 56, 202, 0.08), transparent 70%),
+    linear-gradient(to right, rgba(20, 22, 28, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 22, 28, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 44px 44px, 44px 44px;
+}
+
+.dark .hero-bg {
+  background-image:
+    radial-gradient(ellipse 65% 55% at 72% 28%, rgba(139, 147, 255, 0.14), transparent 70%),
+    linear-gradient(to right, rgba(232, 234, 240, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(232, 234, 240, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 44px 44px, 44px 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

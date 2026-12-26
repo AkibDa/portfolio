@@ -1,97 +1,86 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
+import { MotionConfig } from 'framer-motion';
+import { WebGLProvider } from './components/WebGLManager';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import Stats from './components/Stats';
+import ResultsStrip from './components/ResultsStrip';
+import FeaturedProjects from './components/FeaturedProjects';
+import Experience from './components/Experience';
+import OtherProjects from './components/OtherProjects';
 import Skills from './components/Skills';
-import Projects from './components/Projects';
+import Education from './components/Education';
+import Contact from './components/Contact';
 import Footer from './components/Footer';
-import GmailConfirmModal from './components/GmailConfirmModal';
-import { PERSONAL_INFO } from './constants';
-
-const GMAIL_LINK = `https://mail.google.com/mail/?view=cm&fs=1&to=${PERSONAL_INFO.email}`;
 
 const App: React.FC = () => {
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('darkMode');
-      return saved ? JSON.parse(saved) : false;
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      const saved = localStorage.getItem('theme');
+      if (saved === 'dark') return true;
+      if (saved === 'light') return false;
+    } catch {
+      // Ignore storage errors
     }
-    return false;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
   });
 
-  const [gmailModalOpen, setGmailModalOpen] = useState(false);
-
   useEffect(() => {
-    if (isDarkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-    localStorage.setItem('darkMode', JSON.stringify(isDarkMode));
+    document.documentElement.classList.toggle('dark', isDarkMode);
   }, [isDarkMode]);
 
-  const toggleDarkMode = () => setIsDarkMode(!isDarkMode);
-
-  const handleEmailRedirect = useCallback((e?: React.MouseEvent) => {
-    e?.preventDefault();
-    setGmailModalOpen(true);
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = (event: MediaQueryListEvent) => {
+      try {
+        if (!localStorage.getItem('theme')) {
+          setIsDarkMode(event.matches);
+        }
+      } catch {
+        setIsDarkMode(event.matches);
+      }
+    };
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
   }, []);
 
-  const handleGmailConfirmClose = useCallback(() => setGmailModalOpen(false), []);
-
-  const handleGmailConfirm = useCallback(() => {
-    window.open(GMAIL_LINK, '_blank', 'noopener,noreferrer');
-    setGmailModalOpen(false);
-  }, []);
+  const toggleDarkMode = () => {
+    setIsDarkMode((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('theme', next ? 'dark' : 'light');
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
 
   return (
-    <div className="min-h-screen bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100 selection:bg-indigo-100 dark:selection:bg-indigo-900 selection:text-indigo-900 dark:selection:text-indigo-100 transition-colors duration-300">
-      <Navbar
-        isDarkMode={isDarkMode}
-        toggleDarkMode={toggleDarkMode}
-        onEmailRedirect={handleEmailRedirect}
-      />
-      <main>
-        <Hero onEmailRedirect={handleEmailRedirect} />
-        <Stats />
-        <Skills />
-        <Projects />
-        <section className="py-24 px-6 lg:px-24 bg-indigo-600 dark:bg-indigo-700">
-          <div className="max-w-4xl mx-auto text-center space-y-8">
-            <h2 className="text-4xl md:text-5xl font-bold text-white leading-tight">
-              Ready to build something intelligent together?
-            </h2>
-            <p className="text-indigo-100 text-xl">
-              I'm currently seeking opportunities to contribute to impactful AI products and work with advanced model ecosystems.
-            </p>
-            <div className="flex flex-wrap justify-center gap-4 pt-4">
-              <a
-                href={GMAIL_LINK}
-                onClick={handleEmailRedirect}
-                className="px-10 py-5 bg-white text-indigo-600 rounded-full font-bold text-lg hover:scale-105 transition-transform shadow-xl cursor-pointer"
-              >
-                Send an Email
-              </a>
-              <a 
-                href="https://www.linkedin.com/in/skakibahammed/" 
-                target="_blank"
-                rel="noreferrer"
-                className="px-10 py-5 bg-indigo-950 text-white rounded-full font-bold text-lg hover:bg-black transition-colors"
-              >
-                Connect on LinkedIn
-              </a>
-            </div>
-          </div>
-        </section>
-      </main>
-      <Footer />
-
-      <GmailConfirmModal
-        isOpen={gmailModalOpen}
-        onClose={handleGmailConfirmClose}
-        onConfirm={handleGmailConfirm}
-      />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <WebGLProvider>
+        <div className="min-h-screen bg-bg text-ink selection:bg-accent-soft selection:text-accent transition-colors duration-200">
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-accent focus:text-accent-fg focus:text-sm focus:font-semibold"
+          >
+            Skip to main content
+          </a>
+          <Navbar isDarkMode={isDarkMode} toggleDarkMode={toggleDarkMode} />
+          <main id="main-content" tabIndex={-1} className="focus:outline-none">
+            <Hero isDarkMode={isDarkMode} />
+            <ResultsStrip />
+            <FeaturedProjects isDarkMode={isDarkMode} />
+            <Experience />
+            <OtherProjects />
+            <Skills isDarkMode={isDarkMode} />
+            <Education />
+            <Contact />
+          </main>
+          <Footer />
+        </div>
+      </WebGLProvider>
+    </MotionConfig>
   );
 };
 

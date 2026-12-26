@@ -1,95 +1,185 @@
-
-import { Project, SkillCategory, Achievement } from './types';
+import {
+  FeaturedProject,
+  Project,
+  SkillCategory,
+  ExperienceItem,
+  EducationItem,
+  CertificationItem,
+} from './types';
 
 export const PERSONAL_INFO = {
-  name: "Sk Akib Ahammed",
-  role: "AI Systems Engineer",
-  tagline: "Designing autonomous multi-agent systems and production-grade LLM pipelines.",
-  introduction: "I build intelligent systems that combine generative AI, multi-agent orchestration, and scalable backend engineering. My focus is on shipping production-ready AI solutions — from agentic workflows to real-world automation pipelines that solve practical problems.",
-  location: "Kolkata, India",
-  email: "ahammedskakib@gmail.com",
-  linkedin: "https://www.linkedin.com/in/skakibahammed",
-  github: "https://github.com/AkibDa"
+  name: 'Sk Akib Ahammed',
+  role: 'AI Engineer',
+  status: 'Open to AI Engineer internships · B.Tech CSE, expected July 2028',
+  tagline:
+    'I build multi-agent systems and code search tools in Python, and measure how they perform.',
+  location: 'Kolkata, India',
+  email: 'ahammedskakib@gmail.com',
+  linkedin: 'https://www.linkedin.com/in/skakibahammed',
+  github: 'https://github.com/AkibDa',
+  resume: '/Sk_Akib_Ahammed_Resume_Public.pdf',
 };
 
-export const ACHIEVEMENTS: Achievement[] = [
-  { label: "AI & Backend Projects Built", value: "18+" },
-  { label: "Production-Ready Deployments", value: "6" },
-  { label: "LLM Workflow Optimization", value: "30%" },
-  { label: "Professional Certifications", value: "8+" }
+export const FEATURED_PROJECTS: FeaturedProject[] = [
+  {
+    id: 'contrib',
+    title: 'Contrib',
+    subtitle: 'Open-source for open-source',
+    problem:
+      'Open-source contributors spend significant time locating the right source files behind a GitHub issue before they can write a fix.',
+    approach: [
+      'Code-aware BM25 search engine built on SQLite FTS5',
+      'Repository indexing and caching for code search and Q&A with file citations',
+      'Backend for issue analysis with optional LLM-generated patch recommendations',
+      'Custom evaluation tooling to compare search configurations',
+    ],
+    result:
+      '77.8% Hit@5 and 0.631 MRR across 18 issue-to-file queries on the development set.',
+    metrics: [
+      { value: '77.8%', label: 'Hit@5', qualifier: '18 queries · development set' },
+      { value: '0.631', label: 'MRR', qualifier: '18 queries · development set' },
+    ],
+    tags: ['Python', 'SQLite FTS5', 'FastAPI', 'BM25', 'LlamaIndex', 'ChromaDB'],
+    link: 'https://github.com/AkibDa/Contrib',
+    diagramAlt:
+      'Contrib architecture diagram showing GitHub repository ingestion into SQLite FTS5 BM25 and vector indices, issue parsing, candidate retrieval, multi-factor reranking, and optional LLM reasoning with file citations.',
+  },
+  {
+    id: 'orca',
+    title: 'ORCA',
+    subtitle: 'Marine ecosystem reasoning with collaborative agents',
+    problem:
+      'Multi-agent pipelines that run specialised agents serially accumulate high latency, limiting responsiveness for complex marine ecosystem queries.',
+    approach: [
+      'Dependency-driven orchestration of 9 specialised agents with parallel tiers and per-agent tracing',
+      'FastAPI server with Qwen-powered query routing and response generation',
+      'MLX KV/prefix caching to reuse system-prompt states',
+    ],
+    result:
+      '52.54% lower median latency and 53.69% lower p95 latency than serial scheduling (30 requests per configuration, synthetic agents).',
+    metrics: [
+      {
+        value: '52.54%',
+        label: 'lower median latency',
+        qualifier: 'vs serial · 30 requests/config · synthetic agents',
+      },
+      {
+        value: '53.69%',
+        label: 'lower p95 latency',
+        qualifier: 'vs serial · 30 requests/config · synthetic agents',
+      },
+    ],
+    tags: ['Python', 'FastAPI', 'Qwen', 'MLX', 'Multi-Agent Systems'],
+    link: 'https://github.com/ORCA-Codenewbies/agent-orchestration',
+    diagramAlt:
+      'ORCA architecture diagram illustrating FastAPI query routing across dependency-driven parallel tiers of 9 specialised marine agents with MLX KV/prefix caching and per-agent tracing.',
+  },
 ];
 
-export const PROJECTS: Project[] = [
+export const EXPERIENCE: ExperienceItem[] = [
   {
-    title: "CodeGenesis",
-    description: "Autonomous multi-agent software development system powered by LangGraph orchestration.",
-    tags: ["Python", "LangGraph", "OpenAI", "Anthropic"],
-    achievements: [
-      "Graph-based agent orchestration simulating full SDLC lifecycle",
-      "Self-correcting debug-test-fix agent loops",
-      "Dynamic LLM routing improving task accuracy by 30%"
+    organization: 'Global Dream Connect (GDC)',
+    role: 'Associate, AI Development Department',
+    period: 'June 2026 to September 2026',
+    highlights: [
+      'Built a Python web scraper with intent-driven link prioritisation and page classification',
+      'Designed pipelines for entity extraction, source attribution and deduplication',
+      'Added error handling with caching and browser-based fallbacks',
+      'Validated scraping logic against local test fixtures and fixed link-discovery issues',
     ],
-    link: "https://github.com/AkibDa/Code_Genesis"
+  },
+];
+
+export const OTHER_PROJECTS: Project[] = [
+  {
+    title: 'CodeGenesis',
+    description:
+      'Autonomous multi-agent software development system powered by LangGraph orchestration.',
+    tags: ['Python', 'LangGraph', 'OpenAI', 'Anthropic'],
+    achievements: [
+      'Graph-based agent orchestration simulating full SDLC lifecycle',
+      'Self-correcting debug-test-fix agent loops',
+      'Dynamic LLM routing across agent stages',
+    ],
+    link: 'https://github.com/AkibDa/Code_Genesis',
   },
   {
-    title: "GreenPlate",
-    description: "AI-assisted food management backend built with FastAPI and Gemini.",
-    tags: ["FastAPI", "Firebase", "Google Gemini", "Docker"],
+    title: 'GreenPlate',
+    description:
+      'AI-assisted food management backend built with FastAPI and Gemini.',
+    tags: ['FastAPI', 'Firebase', 'Google Gemini', 'Docker'],
     achievements: [
-      "Role-based access control for multi-stall operations",
-      "LLM-powered menu data extraction using Gemini",
-      "Dockerized production-ready backend architecture"
+      'Role-based access control for multi-stall operations',
+      'LLM-powered menu data extraction using Gemini',
+      'Dockerized backend architecture',
     ],
-    link: "https://github.com/GreenPlateByCodeNewbies/backend"
+    link: 'https://github.com/GreenPlateByCodeNewbies/backend',
   },
   {
-    title: "Face Recognition Attendance System",
-    description: "Computer vision-based attendance automation backend with real-time processing.",
-    tags: ["Flask", "OpenCV", "MongoDB", "Python"],
+    title: 'Face Recognition Attendance System',
+    description:
+      'Computer vision-based attendance automation backend with real-time processing.',
+    tags: ['Flask', 'OpenCV', 'MongoDB', 'Python'],
     achievements: [
-      "Face embedding and similarity matching pipeline",
-      "RESTful APIs for real-time image inference",
-      "Optimized backend handling concurrent image uploads"
+      'Face embedding and similarity matching pipeline',
+      'RESTful APIs for real-time image inference',
+      'Optimized backend handling concurrent image uploads',
     ],
-    link: "https://github.com/sup-vision/Recognition"
-  }
+    link: 'https://github.com/sup-vision/Recognition',
+  },
 ];
 
 export const SKILL_CATEGORIES: SkillCategory[] = [
   {
-    title: "Programming",
-    skills: [
-      { name: "Python", description: "Core language for AI systems, backend APIs, and automation.", isHighlight: true },
-      { name: "C", description: "Strong foundation in systems-level programming." },
-      { name: "Java", description: "Object-oriented application development." }
-    ]
+    title: 'Languages',
+    skills: ['Python', 'Java', 'SQL', 'C'],
   },
   {
-    title: "AI Engineering",
-    skills: [
-      { name: "LangGraph", description: "Multi-agent orchestration and graph-based AI workflows.", isHighlight: true },
-      { name: "LLM Integration", description: "Designing structured prompt pipelines and dynamic model routing." },
-      { name: "scikit-learn", description: "Classical machine learning and model evaluation." },
-      { name: "TensorFlow", description: "Neural network development and experimentation." },
-      { name: "Streamlit", description: "Rapid AI application prototyping." }
-    ]
+    title: 'LLM and agents',
+    skills: ['LangGraph', 'LangChain', 'LlamaIndex', 'CrewAI'],
   },
   {
-    title: "Backend & APIs",
-    skills: [
-      { name: "FastAPI", description: "High-performance API architecture and async services.", isHighlight: true },
-      { name: "Flask", description: "Lightweight backend services and rapid prototyping." },
-      { name: "SQL", description: "Relational data modeling and query optimization." },
-      { name: "Tailwind CSS", description: "Modern responsive UI styling." }
-    ]
+    title: 'ML',
+    skills: ['scikit-learn', 'TensorFlow', 'NumPy', 'Pandas', 'model evaluation'],
   },
   {
-    title: "DevOps & Tooling",
-    skills: [
-      { name: "Docker", description: "Containerization and environment reproducibility.", isHighlight: true },
-      { name: "Git", description: "Version control and collaborative development workflows." },
-      { name: "Postman", description: "API testing and contract validation." },
-      { name: "Jupyter", description: "Experimentation and model research." }
-    ]
-  }
+    title: 'Backend and tools',
+    skills: ['FastAPI', 'Flask', 'SQLite FTS5', 'Docker', 'Git'],
+  },
+];
+
+export const EDUCATION: EducationItem = {
+  degree: 'B.Tech in Computer Science and Engineering',
+  institution: 'Techno International Newtown (MAKAUT)',
+  location: 'Kolkata',
+  expected: 'July 2028',
+};
+
+export const CERTIFICATIONS: CertificationItem[] = [
+  {
+    issuer: 'IBM',
+    title: 'Generative AI Fundamentals Specialization',
+    platform: 'Coursera',
+    date: 'December 2025',
+  },
+  {
+    issuer: 'Kaggle × Google',
+    title: '5-Day AI Agents Intensive Course',
+    date: 'December 2025',
+  },
+  {
+    issuer: 'AWS',
+    title: 'Essentials of Prompt Engineering',
+    date: 'July 2025',
+  },
+  {
+    issuer: 'Microsoft',
+    title: 'AI and Machine Learning Algorithms and Techniques',
+    date: 'July 2025',
+  },
+  {
+    issuer: 'Microsoft',
+    title: 'Foundations of AI and Machine Learning',
+    date: 'May 2025',
+  },
 ];

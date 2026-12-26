@@ -1,2 +1,5 @@
 node_modules
-*.json
+dist/
+.env*
+.DS_Store
+.agents
