@@ -50,15 +50,15 @@ const Skills: React.FC<SkillsProps> = ({ isDarkMode }) => {
           </p>
         </div>
 
-        {/* Rotatable 3D icon cluster (desktop WebGL slot only) */}
+        {/* Rotatable 3D icon cluster (desktop & mobile; static list only for reduced motion or no WebGL) */}
         <div
           ref={slotRef}
-          className={canUse3D ? 'hidden md:block min-h-[390px]' : 'hidden'}
+          className={canUse3D ? 'block min-h-[650px] md:min-h-[436px]' : 'hidden'}
         >
           {isActive ? (
             <Suspense
               fallback={
-                <div className="h-[390px] rounded-xl border border-border bg-surface flex items-center justify-center font-mono text-xs text-muted">
+                <div className="h-[650px] md:h-[436px] rounded-xl border border-border bg-surface flex items-center justify-center font-mono text-xs text-muted">
                   Loading 3D skill cluster…
                 </div>
               }
@@ -72,8 +72,8 @@ const Skills: React.FC<SkillsProps> = ({ isDarkMode }) => {
               />
             </Suspense>
           ) : (
-            <div className="h-[390px] rounded-xl border border-border bg-surface flex items-center justify-center font-mono text-xs text-muted">
-              3D skill cluster pauses while another canvas is active
+            <div className="h-[650px] md:h-[436px] rounded-xl border border-border bg-surface flex items-center justify-center font-mono text-xs text-muted px-4 text-center">
+              3D skill cluster pauses while off screen or another canvas is active
             </div>
           )}
         </div>
