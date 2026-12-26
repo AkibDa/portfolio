@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X, Sun, Moon } from 'lucide-react';
 import { PERSONAL_INFO } from '../constants';
+import BorderFill from './BorderFill';
 
 interface NavbarProps {
   isDarkMode: boolean;
@@ -45,7 +46,7 @@ const Navbar: React.FC<NavbarProps> = ({ isDarkMode, toggleDarkMode }) => {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 bg-bg/95 backdrop-blur border-b border-border">
+    <header className="sticky top-0 z-[60] bg-bg/95 backdrop-blur border-b border-border">
       <nav
         aria-label="Primary navigation"
         className="max-w-site mx-auto px-6 h-16 flex items-center justify-between gap-4"
@@ -53,7 +54,7 @@ const Navbar: React.FC<NavbarProps> = ({ isDarkMode, toggleDarkMode }) => {
         <a
           href="#home"
           aria-label={`${PERSONAL_INFO.name} — Home`}
-          className="flex items-center gap-2.5 text-ink hover:text-accent transition-colors shrink-0"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center sm:justify-start gap-2.5 text-ink hover:text-accent transition-colors shrink-0 rounded-lg"
         >
           <picture className="shrink-0">
             <source srcSet="/headshot.webp" type="image/webp" />
@@ -114,33 +115,37 @@ const Navbar: React.FC<NavbarProps> = ({ isDarkMode, toggleDarkMode }) => {
 
         {/* Mobile controls */}
         <div className="flex items-center gap-2 md:hidden">
-          <button
-            type="button"
-            onClick={toggleDarkMode}
-            aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="p-2 rounded-lg text-muted hover:text-ink border border-border bg-surface transition-colors"
-          >
-            {isDarkMode ? (
-              <Sun size={18} aria-hidden="true" />
-            ) : (
-              <Moon size={18} aria-hidden="true" />
-            )}
-          </button>
+          <BorderFill radius={8} className="rounded-lg border border-border bg-surface inline-flex">
+            <button
+              type="button"
+              onClick={toggleDarkMode}
+              aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="min-w-[44px] min-h-[44px] p-2 rounded-lg text-muted hover:text-ink transition-colors inline-flex items-center justify-center"
+            >
+              {isDarkMode ? (
+                <Sun size={18} aria-hidden="true" />
+              ) : (
+                <Moon size={18} aria-hidden="true" />
+              )}
+            </button>
+          </BorderFill>
 
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-nav-menu"
-            className="p-2 rounded-lg text-muted hover:text-ink border border-border bg-surface transition-colors"
-          >
-            {mobileMenuOpen ? (
-              <X size={18} aria-hidden="true" />
-            ) : (
-              <Menu size={18} aria-hidden="true" />
-            )}
-          </button>
+          <BorderFill radius={8} className="rounded-lg border border-border bg-surface inline-flex">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-menu"
+              className="min-w-[44px] min-h-[44px] p-2 rounded-lg text-muted hover:text-ink transition-colors inline-flex items-center justify-center"
+            >
+              {mobileMenuOpen ? (
+                <X size={18} aria-hidden="true" />
+              ) : (
+                <Menu size={18} aria-hidden="true" />
+              )}
+            </button>
+          </BorderFill>
         </div>
       </nav>
 
@@ -162,7 +167,7 @@ const Navbar: React.FC<NavbarProps> = ({ isDarkMode, toggleDarkMode }) => {
                     key={link.name}
                     href={link.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                    className={`min-h-[44px] flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                       isActive
                         ? 'bg-accent-soft text-accent'
                         : 'text-ink hover:bg-bg'
@@ -178,7 +183,7 @@ const Navbar: React.FC<NavbarProps> = ({ isDarkMode, toggleDarkMode }) => {
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => setMobileMenuOpen(false)}
-                className="mt-2 px-4 py-2.5 bg-accent text-accent-fg rounded-lg text-sm font-semibold text-center hover:opacity-90 transition-opacity"
+                className="mt-2 min-h-[44px] flex items-center justify-center px-4 py-2.5 bg-accent text-accent-fg rounded-lg text-sm font-semibold text-center hover:opacity-90 transition-opacity"
               >
                 Resume
               </a>

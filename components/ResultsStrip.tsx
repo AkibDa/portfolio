@@ -8,13 +8,13 @@ const ResultsStrip: React.FC = () => {
       aria-label="Measured project results"
       className="py-8 px-6 bg-surface border-b border-border"
     >
-      <div className="max-w-site mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 md:divide-x divide-border">
+      <div className="max-w-site mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 lg:divide-x divide-border">
         {FEATURED_PROJECTS.map((project, idx) => (
           <div
             key={project.id}
-            className={`space-y-2.5 ${idx > 0 ? 'md:pl-8' : ''}`}
+            className={`space-y-2.5 ${idx > 0 ? 'lg:pl-8' : ''}`}
           >
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <a
                 href={`#project-${project.id}`}
                 className="text-sm font-semibold text-ink hover:text-accent transition-colors"
@@ -28,7 +28,7 @@ const ResultsStrip: React.FC = () => {
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 sm:gap-4">
               {project.metrics.map((metric) => (
                 <div
                   key={`${project.id}-${metric.label}`}

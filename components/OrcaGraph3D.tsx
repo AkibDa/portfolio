@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, Line, Html } from '@react-three/drei';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { OrbitControls, Line } from '@react-three/drei';
 import * as THREE from 'three';
 import { Play } from 'lucide-react';
 import {
@@ -19,7 +19,7 @@ interface OrcaGraph3DProps {
 
 const TIER_STEP_SECONDS = 0.68;
 const TOTAL_RUN_SECONDS = TIER_STEP_SECONDS * 5 + 0.5;
-const AUTO_YAW_MAX = 0.2; // ~11.5° gentle sway, preserving left-to-right reading order
+const AUTO_YAW_MAX = 0.13; // ~7.5° gentle sway, preserving left-to-right labels without clipping
 
 interface SceneColors {
   accent: string;
@@ -31,7 +31,6 @@ interface SceneColors {
   edgeIdle: string;
   edgeActive: string;
   labelText: string;
-  labelMuted: string;
 }
 
 function getColors(isDark: boolean): SceneColors {
@@ -46,7 +45,6 @@ function getColors(isDark: boolean): SceneColors {
         edgeIdle: '#5B6480',
         edgeActive: '#B8BEFF',
         labelText: '#E8EAF0',
-        labelMuted: '#CBD2E0',
       }
     : {
         accent: '#4338CA',
@@ -58,12 +56,12 @@ function getColors(isDark: boolean): SceneColors {
         edgeIdle: '#94A3B8',
         edgeActive: '#4338CA',
         labelText: '#14161C',
-        labelMuted: '#334155',
       };
 }
 
 interface NodeMeshProps {
   node: OrcaNode;
+  position: [number, number, number];
   colors: SceneColors;
   isSelected: boolean;
   isConnected: boolean;
@@ -74,6 +72,7 @@ interface NodeMeshProps {
 
 const NodeMesh: React.FC<NodeMeshProps> = ({
   node,
+  position,
   colors,
   isSelected,
   isConnected,
@@ -88,7 +87,6 @@ const NodeMesh: React.FC<NodeMeshProps> = ({
   const glowMatRef = useRef<THREE.MeshBasicMaterial>(null);
 
   const isRule = node.kind === 'rule';
-  const highlighted = isSelected || isConnected;
 
   useFrame(() => {
     const isFiring = activeTierRef.current === node.tier;
@@ -151,6 +149,7 @@ const NodeMesh: React.FC<NodeMeshProps> = ({
     }
   });
 
+  const highlighted = isSelected || isConnected;
   const baseColor = isSelected
     ? colors.accentBright
     : isConnected
@@ -165,17 +164,8 @@ const NodeMesh: React.FC<NodeMeshProps> = ({
       ? colors.ruleEmissive
       : colors.agentEmissive;
 
-  // Keep labels strictly collision-free for every tier
-  const labelOffset: [number, number, number] =
-    node.tier === 1
-      ? [0, -0.31, 0]
-      : isRule
-        ? [0, -0.45, 0]
-        : [0, -0.34, 0];
-
   return (
-    <group position={node.position}>
-      {/* Soft glow halo */}
+    <group position={position}>
       <mesh ref={glowRef} raycast={() => null}>
         <sphereGeometry args={[isRule ? 0.42 : 0.34, 16, 16]} />
         <meshBasicMaterial
@@ -187,7 +177,6 @@ const NodeMesh: React.FC<NodeMeshProps> = ({
         />
       </mesh>
 
-      {/* Main node geometry: sphere = domain agent, octahedron = rule engine */}
       <mesh
         ref={meshRef}
         onClick={(e) => {
@@ -219,55 +208,24 @@ const NodeMesh: React.FC<NodeMeshProps> = ({
         />
       </mesh>
 
-      {/* Outer ring clearly marks rule-engine steps */}
       {isRule && (
         <mesh ref={ringRef} rotation={[Math.PI / 2, 0, 0]} raycast={() => null}>
           <torusGeometry args={[0.38, 0.016, 8, 32]} />
           <meshBasicMaterial color={colors.accentBright} transparent opacity={0.9} />
         </mesh>
       )}
-
-      {/* Always-visible crisp label */}
-      <Html
-        position={labelOffset}
-        center
-        occlude={false}
-        zIndexRange={[10, 0]}
-        style={{ pointerEvents: 'auto' }}
-      >
-        <button
-          type="button"
-          onClick={() => onSelect(node.id)}
-          onMouseEnter={() => onHover(node.id)}
-          onMouseLeave={() => onHover(null)}
-          className="whitespace-nowrap px-1.5 py-[2px] rounded font-mono text-[9.5px] leading-none border transition-colors cursor-pointer select-none shadow-sm"
-          style={{
-            backgroundColor: isSelected ? colors.accent : 'var(--surface)',
-            color: isSelected
-              ? 'var(--accent-fg)'
-              : isConnected
-                ? colors.accent
-                : colors.labelText,
-            borderColor: highlighted
-              ? colors.accent
-              : isRule
-                ? colors.accent
-                : 'var(--border)',
-          }}
-        >
-          {node.label}
-        </button>
-      </Html>
     </group>
   );
 };
 
 interface GraphSceneProps {
+  isMobile: boolean;
   colors: SceneColors;
   selectedId: string;
   hoveredId: string | null;
   runNonce: number;
   isInteracting: boolean;
+  labelRefs: React.MutableRefObject<Record<string, HTMLElement | null>>;
   onSelect: (id: string) => void;
   onHover: (id: string | null) => void;
   onRunEnd: () => void;
@@ -275,16 +233,19 @@ interface GraphSceneProps {
 }
 
 const GraphScene: React.FC<GraphSceneProps> = ({
+  isMobile,
   colors,
   selectedId,
   hoveredId,
   runNonce,
   isInteracting,
+  labelRefs,
   onSelect,
   onHover,
   onRunEnd,
   onInteractionChange,
 }) => {
+  const { camera, size } = useThree();
   const focusId = hoveredId ?? selectedId;
   const rootRef = useRef<THREE.Group>(null);
   const activeTierRef = useRef<number | null>(null);
@@ -292,6 +253,7 @@ const GraphScene: React.FC<GraphSceneProps> = ({
   const pulseRefs = useRef<(THREE.Mesh | null)[]>([]);
   const lastRunRef = useRef<number>(0);
   const swayTimeRef = useRef<number>(0);
+  const tempVec = useMemo(() => new THREE.Vector3(), []);
 
   const connectedSet = useMemo(() => {
     const s = new Set<string>();
@@ -316,6 +278,40 @@ const GraphScene: React.FC<GraphSceneProps> = ({
     if (rootRef.current && !isInteracting && !hoveredId) {
       swayTimeRef.current += Math.min(delta, 0.05);
       rootRef.current.rotation.y = Math.sin(swayTimeRef.current * 0.45) * AUTO_YAW_MAX;
+    }
+
+    // Project 3D node positions to native DOM overlay labels (zero drei <Html> portals)
+    if (rootRef.current) {
+      rootRef.current.updateMatrixWorld();
+      const w = size.width;
+      const h = size.height;
+      for (let i = 0; i < ORCA_NODES.length; i++) {
+        const node = ORCA_NODES[i];
+        const el = labelRefs.current[node.id];
+        if (!el) continue;
+        const pos = isMobile ? node.mobilePosition : node.position;
+        const isRule = node.kind === 'rule';
+        const yOffset = isMobile
+          ? isRule
+            ? -0.42
+            : -0.34
+          : isRule
+            ? -0.45
+            : -0.33;
+        tempVec.set(pos[0], pos[1] + yOffset, pos[2]);
+        tempVec.applyMatrix4(rootRef.current.matrixWorld);
+        tempVec.project(camera);
+
+        if (tempVec.z > 1) {
+          el.style.visibility = 'hidden';
+          continue;
+        }
+        const sx = (tempVec.x * 0.5 + 0.5) * w;
+        const sy = (-tempVec.y * 0.5 + 0.5) * h;
+        el.style.visibility = 'visible';
+        el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
+        el.style.zIndex = String(Math.round((1 - tempVec.z) * 100));
+      }
     }
 
     // Run query pulse animation
@@ -349,8 +345,10 @@ const GraphScene: React.FC<GraphSceneProps> = ({
       const progress = (elapsed - edgeStart) / (TIER_STEP_SECONDS * 0.8);
 
       if (progress >= 0 && progress <= 1) {
-        const from = ORCA_NODE_MAP[edge.from].position;
-        const to = ORCA_NODE_MAP[edge.to].position;
+        const fromNode = ORCA_NODE_MAP[edge.from];
+        const toNode = ORCA_NODE_MAP[edge.to];
+        const from = isMobile ? fromNode.mobilePosition : fromNode.position;
+        const to = isMobile ? toNode.mobilePosition : toNode.position;
         mesh.position.set(
           from[0] + (to[0] - from[0]) * progress,
           from[1] + (to[1] - from[1]) * progress,
@@ -370,34 +368,11 @@ const GraphScene: React.FC<GraphSceneProps> = ({
       <directionalLight position={[-5, -2, 4]} intensity={0.6} color={colors.accent} />
 
       <group ref={rootRef}>
-        {/* Tier headers along top to make left-to-right order obvious */}
-        {[
-          { x: -3.0, label: 'T1' },
-          { x: -1.05, label: 'T2' },
-          { x: 0.85, label: 'T3' },
-          { x: 1.35, label: 'T4' },
-          { x: 3.0, label: 'T5' },
-        ].map((t) => (
-          <Html
-            key={t.label}
-            position={[t.x, 2.22, 0]}
-            center
-            occlude={false}
-            style={{ pointerEvents: 'none' }}
-          >
-            <span
-              className="font-mono text-[9px] font-semibold tracking-wider opacity-70"
-              style={{ color: colors.labelMuted }}
-            >
-              {t.label}
-            </span>
-          </Html>
-        ))}
-
-        {/* Dependency edges */}
         {ORCA_EDGES.map((edge) => {
-          const from = ORCA_NODE_MAP[edge.from].position;
-          const to = ORCA_NODE_MAP[edge.to].position;
+          const fromNode = ORCA_NODE_MAP[edge.from];
+          const toNode = ORCA_NODE_MAP[edge.to];
+          const from = isMobile ? fromNode.mobilePosition : fromNode.position;
+          const to = isMobile ? toNode.mobilePosition : toNode.position;
           const isHighlighted = edge.from === focusId || edge.to === focusId;
           return (
             <Line
@@ -411,7 +386,6 @@ const GraphScene: React.FC<GraphSceneProps> = ({
           );
         })}
 
-        {/* Animated light pulses travelling along edges during "Run query" */}
         {ORCA_EDGES.map((edge, idx) => (
           <mesh
             key={`pulse-${edge.from}-${edge.to}`}
@@ -425,11 +399,11 @@ const GraphScene: React.FC<GraphSceneProps> = ({
           </mesh>
         ))}
 
-        {/* Nodes */}
         {ORCA_NODES.map((node) => (
           <NodeMesh
             key={node.id}
             node={node}
+            position={isMobile ? node.mobilePosition : node.position}
             colors={colors}
             isSelected={focusId === node.id}
             isConnected={connectedSet.has(node.id)}
@@ -458,8 +432,12 @@ const GraphScene: React.FC<GraphSceneProps> = ({
 
 const OrcaGraph3D: React.FC<OrcaGraph3DProps> = ({ isDarkMode, onWebGLFail }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const labelRefs = useRef<Record<string, HTMLElement | null>>({});
   const autoPlayedRef = useRef(false);
   const [isVisible, setIsVisible] = useState(true);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 767 : false
+  );
   const [selectedId, setSelectedId] = useState<string>('safety_rules');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [runNonce, setRunNonce] = useState(0);
@@ -467,7 +445,27 @@ const OrcaGraph3D: React.FC<OrcaGraph3DProps> = ({ isDarkMode, onWebGLFail }) =>
   const [isInteracting, setIsInteracting] = useState(false);
 
   const colors = useMemo(() => getColors(isDarkMode), [isDarkMode]);
-  const activeNode = ORCA_NODE_MAP[hoveredId ?? selectedId] ?? ORCA_NODES[0];
+  const focusId = hoveredId ?? selectedId;
+  const activeNode = ORCA_NODE_MAP[focusId] ?? ORCA_NODES[0];
+
+  const connectedSet = useMemo(() => {
+    const s = new Set<string>();
+    const node = ORCA_NODE_MAP[focusId];
+    if (!node) return s;
+    node.dependsOn.forEach((d) => s.add(d));
+    ORCA_EDGES.forEach((e) => {
+      if (e.from === focusId) s.add(e.to);
+    });
+    return s;
+  }, [focusId]);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -482,7 +480,6 @@ const OrcaGraph3D: React.FC<OrcaGraph3DProps> = ({ isDarkMode, onWebGLFail }) =>
     return () => observer.disconnect();
   }, []);
 
-  // Auto-play "Run query" once after initial mount
   useEffect(() => {
     if (autoPlayedRef.current || !isVisible) return;
     const t = window.setTimeout(() => {
@@ -504,7 +501,7 @@ const OrcaGraph3D: React.FC<OrcaGraph3DProps> = ({ isDarkMode, onWebGLFail }) =>
       ref={containerRef}
       className="bg-surface border border-border rounded-xl p-4 space-y-3"
     >
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-mono text-xs uppercase tracking-wider text-muted font-medium">
             ORCA execution graph
@@ -518,26 +515,56 @@ const OrcaGraph3D: React.FC<OrcaGraph3DProps> = ({ isDarkMode, onWebGLFail }) =>
           type="button"
           onClick={handleRunQuery}
           disabled={isRunning}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent text-accent-fg text-xs font-semibold hover:opacity-90 disabled:opacity-60 transition-opacity shrink-0"
+          className="inline-flex items-center gap-1.5 min-h-[44px] md:min-h-0 px-3.5 md:px-3 py-2 md:py-1.5 rounded-lg bg-accent text-accent-fg text-xs font-semibold hover:opacity-90 disabled:opacity-60 transition-opacity shrink-0"
         >
           <Play size={12} aria-hidden="true" />
           {isRunning ? 'Running…' : 'Run query'}
         </button>
       </div>
 
-      {/* 3D Canvas — camera pulled back so ALL 11 labels including weather stay visible */}
+      {/* 3D Canvas — top-to-bottom on mobile (h-[440px]), left-to-right on desktop (h-[350px]) */}
       <div
-        className="w-full h-[340px] rounded-lg border border-border bg-bg overflow-hidden relative cursor-grab active:cursor-grabbing"
+        className="w-full h-[440px] md:h-[350px] rounded-lg border border-border bg-bg overflow-hidden relative cursor-grab active:cursor-grabbing"
         style={{ touchAction: 'pan-y' }}
       >
+        {/* Desktop left-to-right tier strip */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none hidden md:flex absolute top-2 inset-x-0 z-20 items-center font-mono text-[11px] font-semibold tracking-wider text-muted px-2"
+        >
+          <span className="absolute left-[14%] -translate-x-1/2">T1</span>
+          <span className="absolute left-[36%] -translate-x-1/2">T2</span>
+          <span className="absolute left-[54%] -translate-x-1/2">T3</span>
+          <span className="absolute left-[68%] -translate-x-1/2">T4</span>
+          <span className="absolute left-[84%] -translate-x-1/2">T5</span>
+        </div>
+
+        {/* Mobile top-to-bottom tier markers */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none md:hidden absolute left-2 inset-y-0 z-20 font-mono text-[11px] font-semibold text-muted"
+        >
+          <span className="absolute top-[6%]">T1</span>
+          <span className="absolute top-[37%]">T2</span>
+          <span className="absolute top-[65%]">T3/4</span>
+          <span className="absolute top-[83%]">T5</span>
+        </div>
+
         <Canvas
+          key={isMobile ? 'orca-mobile' : 'orca-desktop'}
           frameloop={isVisible ? 'always' : 'demand'}
-          dpr={[1, 1.75]}
-          camera={{ position: [0, 0.15, 9.6], fov: 36 }}
+          dpr={[1, 1.5]}
+          camera={{
+            position: isMobile ? [0, 0.05, 10.8] : [0, 0.05, 11.3],
+            fov: isMobile ? 42 : 36,
+          }}
           gl={{ antialias: true, alpha: true }}
+          style={{ touchAction: 'pan-y' }}
           onCreated={({ gl }) => {
             const canvas = gl.domElement;
+            canvas.style.touchAction = 'pan-y';
             const onLost = (e: Event) => {
+              if (!containerRef.current || !canvas.isConnected) return;
               e.preventDefault();
               onWebGLFail?.();
             };
@@ -545,21 +572,64 @@ const OrcaGraph3D: React.FC<OrcaGraph3DProps> = ({ isDarkMode, onWebGLFail }) =>
           }}
         >
           <GraphScene
+            isMobile={isMobile}
             colors={colors}
             selectedId={selectedId}
             hoveredId={hoveredId}
             runNonce={runNonce}
             isInteracting={isInteracting}
+            labelRefs={labelRefs}
             onSelect={setSelectedId}
             onHover={setHoveredId}
             onRunEnd={() => setIsRunning(false)}
             onInteractionChange={setIsInteracting}
           />
         </Canvas>
+
+        {/* Native DOM overlay labels projected from 3D (completely eliminates drei <Html> removeChild bug) */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          {ORCA_NODES.map((node) => {
+            const isSelected = focusId === node.id;
+            const isConnected = connectedSet.has(node.id);
+            const isRule = node.kind === 'rule';
+            const highlighted = isSelected || isConnected;
+
+            return (
+              <button
+                key={node.id}
+                ref={(el) => {
+                  labelRefs.current[node.id] = el;
+                }}
+                type="button"
+                onClick={() => setSelectedId(node.id)}
+                onMouseEnter={() => setHoveredId(node.id)}
+                onMouseLeave={() => setHoveredId(null)}
+                className="pointer-events-auto absolute top-0 left-0 whitespace-nowrap px-1.5 py-[2px] rounded font-mono text-[11px] md:text-[10px] leading-tight border transition-colors cursor-pointer select-none shadow-sm will-change-transform"
+                style={{
+                  visibility: 'hidden',
+                  backgroundColor: isSelected ? colors.accent : 'var(--surface)',
+                  color: isSelected
+                    ? 'var(--accent-fg)'
+                    : isConnected
+                      ? colors.accent
+                      : colors.labelText,
+                  borderColor: highlighted
+                    ? colors.accent
+                    : isRule
+                      ? colors.accent
+                      : 'var(--border)',
+                }}
+              >
+                {node.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Inspected node card */}
       <div
+        data-robot-avoid="true"
         className="p-3 rounded-lg bg-bg border border-border text-xs space-y-1"
         aria-live="polite"
       >
@@ -567,7 +637,7 @@ const OrcaGraph3D: React.FC<OrcaGraph3DProps> = ({ isDarkMode, onWebGLFail }) =>
           <span className="font-mono font-semibold text-ink">
             {activeNode.label}
           </span>
-          <span className="font-mono text-[10px] px-2 py-0.5 rounded border border-border bg-surface text-muted">
+          <span className="font-mono text-[11px] px-2 py-0.5 rounded border border-border bg-surface text-muted">
             {activeNode.kind === 'rule' ? 'Rule engine' : 'Domain agent'} · Tier{' '}
             {activeNode.tier}
           </span>
@@ -582,11 +652,11 @@ const OrcaGraph3D: React.FC<OrcaGraph3DProps> = ({ isDarkMode, onWebGLFail }) =>
           </span>
         </p>
         {activeNode.note && (
-          <p className="font-mono text-[10px] text-accent">{activeNode.note}</p>
+          <p className="font-mono text-[11px] text-accent">{activeNode.note}</p>
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-muted">
+      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-muted">
         <span>Sphere: agent · Diamond + ring: rule engine</span>
         <span>Illustration, not benchmark data</span>
       </div>

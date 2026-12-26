@@ -139,12 +139,40 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
     skills: ['LangGraph', 'LangChain', 'LlamaIndex', 'CrewAI'],
   },
   {
+    title: 'LLM and inference',
+    skills: ['Qwen', 'MLX', 'KV/prefix caching'],
+  },
+  {
     title: 'ML',
-    skills: ['scikit-learn', 'TensorFlow', 'NumPy', 'Pandas', 'model evaluation'],
+    skills: [
+      'scikit-learn',
+      'TensorFlow',
+      'NumPy',
+      'Pandas',
+      'model evaluation',
+      'Feature engineering',
+      'Neural networks',
+      'Data preprocessing',
+    ],
+  },
+  {
+    title: 'Retrieval and data',
+    skills: ['BM25', 'Web scraping', 'Entity extraction', 'Deduplication'],
   },
   {
     title: 'Backend and tools',
-    skills: ['FastAPI', 'Flask', 'SQLite FTS5', 'Docker', 'Git'],
+    skills: [
+      'FastAPI',
+      'Flask',
+      'SQLite FTS5',
+      'Docker',
+      'Git',
+      'GitHub',
+      'Jupyter Notebook',
+      'Google Colab',
+      'VS Code',
+      'PyCharm',
+    ],
   },
 ];
 

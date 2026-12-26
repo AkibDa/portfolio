@@ -11,6 +11,7 @@ import Skills from './components/Skills';
 import Education from './components/Education';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
+import RobotController from './components/RobotController';
 
 const App: React.FC = () => {
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
@@ -62,7 +63,7 @@ const App: React.FC = () => {
         <div className="min-h-screen bg-bg text-ink selection:bg-accent-soft selection:text-accent transition-colors duration-200">
           <a
             href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-accent focus:text-accent-fg focus:text-sm focus:font-semibold"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[130] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-accent focus:text-accent-fg focus:text-sm focus:font-semibold"
           >
             Skip to main content
           </a>
@@ -78,6 +79,9 @@ const App: React.FC = () => {
             <Contact />
           </main>
           <Footer />
+
+          {/* 3D robot fly-in intro + full-screen chase (falls back to SVG robot / "Next section" button) */}
+          <RobotController isDarkMode={isDarkMode} />
         </div>
       </WebGLProvider>
     </MotionConfig>

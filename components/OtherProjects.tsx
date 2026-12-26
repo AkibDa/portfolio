@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ExternalLink } from 'lucide-react';
 import { OTHER_PROJECTS } from '../constants';
 import type { Project } from '../types';
+import BorderFill from './BorderFill';
 
 const TiltCard: React.FC<{ project: Project }> = ({ project }) => {
   const [transform, setTransform] = useState<string>('');
@@ -17,61 +18,65 @@ const TiltCard: React.FC<{ project: Project }> = ({ project }) => {
     setTransform(`perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`);
   };
 
-  const handleMouseLeave = () => {
-    setTransform('');
-  };
+  const handleMouseLeave = () => setTransform('');
 
   return (
-    <motion.article
+    <motion.div
       initial={{ opacity: 0.2, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.1 }}
       transition={{ duration: 0.35 }}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      style={{
-        transform: transform || undefined,
-        transition: transform
-          ? 'transform 80ms ease-out, border-color 180ms ease'
-          : 'transform 220ms ease-out, border-color 180ms ease',
-        willChange: transform ? 'transform' : undefined,
-      }}
-      className="flex flex-col p-6 bg-surface rounded-xl border border-border hover:border-accent space-y-4"
+      className="h-full"
     >
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="text-base font-bold text-ink leading-snug">
-          {project.title}
-        </h3>
-        <a
-          href={project.link}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={`View ${project.title} repository on GitHub`}
-          className="p-1.5 text-muted hover:text-accent bg-bg rounded-lg border border-border hover:border-accent transition-colors shrink-0"
-        >
-          <ExternalLink size={15} aria-hidden="true" />
-        </a>
-      </div>
+      <BorderFill
+        as="article"
+        radius={12}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        style={{
+          transform: transform || undefined,
+          transition: transform ? 'transform 80ms ease-out' : 'transform 220ms ease-out',
+          willChange: transform ? 'transform' : undefined,
+        }}
+        className="flex flex-col h-full p-6 bg-surface rounded-xl border border-border space-y-4"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="text-base font-bold text-ink leading-snug">
+            {project.title}
+          </h3>
+          <BorderFill radius={8} className="rounded-lg bg-bg border border-border inline-flex shrink-0">
+            <a
+              href={project.link}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`View ${project.title} repository on GitHub`}
+              className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 p-1.5 text-muted hover:text-accent transition-colors rounded-lg inline-flex items-center justify-center"
+            >
+              <ExternalLink size={15} aria-hidden="true" />
+            </a>
+          </BorderFill>
+        </div>
 
-      <p className="text-sm text-muted leading-relaxed">{project.description}</p>
+        <p className="text-sm text-muted leading-relaxed">{project.description}</p>
 
-      <ul className="space-y-1.5 text-sm text-ink/90 list-disc pl-4 flex-grow">
-        {project.achievements.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
+        <ul className="space-y-1.5 text-sm text-ink/90 list-disc pl-4 flex-grow">
+          {project.achievements.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
 
-      <div className="flex flex-wrap gap-1.5 pt-2">
-        {project.tags.map((tag) => (
-          <span
-            key={tag}
-            className="font-mono px-2 py-0.5 bg-bg text-muted text-[11px] font-medium rounded border border-border"
-          >
-            {tag}
-          </span>
-        ))}
-      </div>
-    </motion.article>
+        <div className="flex flex-wrap gap-1.5 pt-2">
+          {project.tags.map((tag) => (
+            <span
+              key={tag}
+              className="font-mono px-2 py-0.5 bg-bg text-muted text-[11px] font-medium rounded border border-border"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+      </BorderFill>
+    </motion.div>
   );
 };
 

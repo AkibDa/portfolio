@@ -17,7 +17,7 @@ const OrcaScheduleCompare: React.FC = () => {
           <h4 className="font-mono text-xs font-medium uppercase tracking-wider text-accent">
             Serial vs parallel scheduling
           </h4>
-          <p className="font-mono text-[10px] text-muted">
+          <p className="font-mono text-[11px] text-muted">
             Illustration, not benchmark data · unitless tier slots (no ms values)
           </p>
         </div>
@@ -35,7 +35,7 @@ const OrcaScheduleCompare: React.FC = () => {
                 type="button"
                 onClick={() => setMode(option)}
                 aria-pressed={active}
-                className={`px-3 py-1 rounded-md font-mono text-xs font-medium capitalize transition-colors ${
+                className={`min-h-[44px] md:min-h-0 px-3.5 md:px-3 py-1 rounded-md font-mono text-xs font-medium capitalize transition-colors ${
                   active
                     ? 'bg-accent text-accent-fg'
                     : 'text-muted hover:text-ink'
@@ -49,7 +49,7 @@ const OrcaScheduleCompare: React.FC = () => {
       </div>
 
       <div className="p-4 rounded-xl border border-border bg-bg space-y-2">
-        <div className="flex items-center justify-between font-mono text-[10px] text-muted pb-1 border-b border-border">
+        <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-muted pb-1 border-b border-border">
           <span>
             {mode === 'parallel'
               ? 'Parallel tiers (5 sequential tier barriers)'
@@ -72,7 +72,7 @@ const OrcaScheduleCompare: React.FC = () => {
             return (
               <div
                 key={node.id}
-                className="grid grid-cols-[118px_1fr] items-center gap-3"
+                className="grid grid-cols-[96px_1fr] sm:grid-cols-[124px_1fr] items-center gap-2 sm:gap-3"
               >
                 <span className="font-mono text-[11px] text-ink truncate">
                   {node.label}
@@ -98,7 +98,7 @@ const OrcaScheduleCompare: React.FC = () => {
           })}
         </div>
 
-        <p className="font-mono text-[10px] text-muted pt-2">
+        <p className="font-mono text-[11px] text-muted pt-2">
           * Rule-engine steps (agents/rules/). Actual benchmark measured 52.54% lower median and 53.69% lower p95 latency on synthetic agents (30 requests/config).
         </p>
       </div>

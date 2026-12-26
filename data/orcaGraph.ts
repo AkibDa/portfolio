@@ -9,8 +9,10 @@ export interface OrcaNode {
   description: string;
   dependsOn: string[];
   note?: string;
-  /** Layout coordinates for the 3D scene (x: strict left-to-right tiers, y: vertical spread, z: gentle depth) */
+  /** Desktop left-to-right 3D coordinates */
   position: [number, number, number];
+  /** Mobile top-to-bottom 3D coordinates (zero overlapping labels at 390px) */
+  mobilePosition: [number, number, number];
 }
 
 export interface OrcaEdge {
@@ -26,7 +28,7 @@ export interface OrcaEdge {
  * 9 domain agents (agents/<name>/agent.py) + 2 rule-engine steps (agents/rules/).
  */
 export const ORCA_NODES: OrcaNode[] = [
-  // Tier 1 — parallel domain agents (left column)
+  // Tier 1 — parallel domain agents
   {
     id: 'weather',
     label: 'weather',
@@ -35,7 +37,8 @@ export const ORCA_NODES: OrcaNode[] = [
     source: 'agents/weather/agent.py',
     description: 'Fetches marine weather forecasts and active warnings for the resolved location and time.',
     dependsOn: [],
-    position: [-3.0, 1.64, -0.28],
+    position: [-3.4, 1.56, -0.2],
+    mobilePosition: [-1.45, 2.55, 0.2],
   },
   {
     id: 'ocean',
@@ -45,7 +48,8 @@ export const ORCA_NODES: OrcaNode[] = [
     source: 'agents/ocean/agent.py',
     description: 'Predicts ocean conditions used by downstream safety, PFZ, and productivity agents.',
     dependsOn: [],
-    position: [-3.0, 0.82, 0.34],
+    position: [-3.4, 0.78, 0.24],
+    mobilePosition: [0.0, 2.55, -0.2],
   },
   {
     id: 'ocean_state',
@@ -55,7 +59,8 @@ export const ORCA_NODES: OrcaNode[] = [
     source: 'agents/ocean_state/agent.py',
     description: 'Retrieves ocean-state signals such as wave height and sea-surface conditions.',
     dependsOn: [],
-    position: [-3.0, 0.0, -0.34],
+    position: [-3.4, 0.0, -0.24],
+    mobilePosition: [-0.95, 1.72, -0.18],
   },
   {
     id: 'tide',
@@ -65,7 +70,8 @@ export const ORCA_NODES: OrcaNode[] = [
     source: 'agents/tide/agent.py',
     description: 'Provides tidal information for the target coastal location and time window.',
     dependsOn: [],
-    position: [-3.0, -0.82, 0.3],
+    position: [-3.4, -0.78, 0.22],
+    mobilePosition: [1.45, 2.55, 0.16],
   },
   {
     id: 'geospatial',
@@ -75,10 +81,11 @@ export const ORCA_NODES: OrcaNode[] = [
     source: 'agents/geospatial/agent.py',
     description: 'Runs algorithmic coastline, distance, grid, and restriction checks.',
     dependsOn: [],
-    position: [-3.0, -1.64, -0.24],
+    position: [-3.4, -1.56, -0.18],
+    mobilePosition: [0.95, 1.72, 0.2],
   },
 
-  // Tier 2 — parallel domain agents
+  // Tier 2 — parallel domain agents (offset well right of T1 and Y-staggered away from ocean_state)
   {
     id: 'pfz',
     label: 'pfz',
@@ -87,7 +94,8 @@ export const ORCA_NODES: OrcaNode[] = [
     source: 'agents/pfz/agent.py',
     description: 'Scores Potential Fishing Zones from ocean conditions.',
     dependsOn: ['ocean'],
-    position: [-1.05, 1.05, -0.28],
+    position: [-1.35, 1.12, -0.2],
+    mobilePosition: [-1.4, 0.45, 0.2],
   },
   {
     id: 'productivity',
@@ -97,7 +105,8 @@ export const ORCA_NODES: OrcaNode[] = [
     source: 'agents/productivity/agent.py',
     description: 'Estimates fish productivity using an LSTM model fed by ocean data.',
     dependsOn: ['ocean'],
-    position: [-1.05, 0.0, 0.36],
+    position: [-1.35, 0.16, 0.26],
+    mobilePosition: [0.0, 0.45, -0.2],
   },
   {
     id: 'marine_safety',
@@ -107,7 +116,8 @@ export const ORCA_NODES: OrcaNode[] = [
     source: 'agents/marine_safety/agent.py',
     description: 'Checks cyclone, lightning, and marine hazard safety indicators.',
     dependsOn: ['weather', 'ocean'],
-    position: [-1.05, -1.05, -0.22],
+    position: [-1.35, -1.06, -0.18],
+    mobilePosition: [1.45, 0.45, 0.16],
   },
 
   // Tier 3 — domain agent
@@ -120,10 +130,11 @@ export const ORCA_NODES: OrcaNode[] = [
     description: 'Provides a supplementary ML risk signal.',
     note: 'Marked deprecated in source docstring.',
     dependsOn: ['weather', 'ocean', 'geospatial'],
-    position: [0.85, 0.8, 0.28],
+    position: [0.35, 0.8, 0.22],
+    mobilePosition: [-1.05, -0.95, 0.2],
   },
 
-  // Tier 4 — rule engine (not a domain agent)
+  // Tier 4 — rule engine
   {
     id: 'safety_rules',
     label: 'safety_rules',
@@ -132,7 +143,8 @@ export const ORCA_NODES: OrcaNode[] = [
     source: 'agents/rules/safety_agent.py',
     description: 'Rule-engine step that checks strict marine safety rules and clearance.',
     dependsOn: ['weather', 'ocean', 'geospatial', 'marine_safety'],
-    position: [1.35, -0.82, -0.24],
+    position: [1.75, -0.82, -0.2],
+    mobilePosition: [1.05, -0.95, -0.18],
   },
 
   // Tier 5 — rule engine synthesis
@@ -149,11 +161,11 @@ export const ORCA_NODES: OrcaNode[] = [
       'pfz',
       'productivity',
       'geospatial',
-      'tide',
       'risk',
       'safety_rules',
     ],
-    position: [3.0, 0.0, 0.0],
+    position: [3.3, 0.0, 0.0],
+    mobilePosition: [0.0, -2.35, 0.0],
   },
 ];
 
