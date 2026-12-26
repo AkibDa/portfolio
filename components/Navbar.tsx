@@ -55,11 +55,16 @@ const Navbar: React.FC<NavbarProps> = ({ isDarkMode, toggleDarkMode }) => {
           aria-label={`${PERSONAL_INFO.name} — Home`}
           className="flex items-center gap-2.5 text-ink hover:text-accent transition-colors shrink-0"
         >
-          <img
-            src="/headshot.png"
-            alt=""
-            className="h-7 w-7 rounded-full object-cover border border-border"
-          />
+          <picture className="shrink-0">
+            <source srcSet="/headshot.webp" type="image/webp" />
+            <img
+              src="/headshot.png"
+              alt=""
+              width={28}
+              height={28}
+              className="h-7 w-7 rounded-full object-cover border border-border"
+            />
+          </picture>
           <span className="text-sm font-semibold tracking-tight hidden sm:inline">
             {PERSONAL_INFO.name}
           </span>

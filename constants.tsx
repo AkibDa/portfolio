@@ -160,7 +160,7 @@ export const CERTIFICATIONS: CertificationItem[] = [
     issuer: 'IBM',
     title: 'Generative AI Fundamentals Specialization',
     platform: 'Coursera',
-    date: '2025',
+    date: 'December 2025',
   },
   {
     issuer: 'Kaggle × Google',

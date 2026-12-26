@@ -22,13 +22,13 @@ const Contact: React.FC = () => {
       className="py-14 md:py-20 px-6 border-b border-border scroll-mt-20"
     >
       <motion.div
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
+        initial={{ opacity: 0, y: 12 }}
+        whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.35 }}
         className="max-w-site mx-auto"
       >
-        <div className="p-6 md:p-10 bg-surface border border-border rounded-xl space-y-6">
+        <div className="p-6 md:p-10 bg-surface border border-border hover:border-accent transition-colors duration-200 rounded-xl space-y-6">
           <div className="space-y-2 text-left">
             <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-ink">
               Get in touch

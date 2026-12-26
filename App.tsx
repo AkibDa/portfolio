@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { MotionConfig } from 'framer-motion';
+import { WebGLProvider } from './components/WebGLManager';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
+import ResultsStrip from './components/ResultsStrip';
 import FeaturedProjects from './components/FeaturedProjects';
 import Experience from './components/Experience';
 import OtherProjects from './components/OtherProjects';
@@ -56,19 +58,28 @@ const App: React.FC = () => {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-bg text-ink selection:bg-accent-soft selection:text-accent transition-colors duration-200">
-        <Navbar isDarkMode={isDarkMode} toggleDarkMode={toggleDarkMode} />
-        <main id="main-content">
-          <Hero />
-          <FeaturedProjects />
-          <Experience />
-          <OtherProjects />
-          <Skills />
-          <Education />
-          <Contact />
-        </main>
-        <Footer />
-      </div>
+      <WebGLProvider>
+        <div className="min-h-screen bg-bg text-ink selection:bg-accent-soft selection:text-accent transition-colors duration-200">
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-accent focus:text-accent-fg focus:text-sm focus:font-semibold"
+          >
+            Skip to main content
+          </a>
+          <Navbar isDarkMode={isDarkMode} toggleDarkMode={toggleDarkMode} />
+          <main id="main-content" tabIndex={-1} className="focus:outline-none">
+            <Hero isDarkMode={isDarkMode} />
+            <ResultsStrip />
+            <FeaturedProjects isDarkMode={isDarkMode} />
+            <Experience />
+            <OtherProjects />
+            <Skills isDarkMode={isDarkMode} />
+            <Education />
+            <Contact />
+          </main>
+          <Footer />
+        </div>
+      </WebGLProvider>
     </MotionConfig>
   );
 };

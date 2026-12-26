@@ -1,7 +1,79 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ExternalLink } from 'lucide-react';
 import { OTHER_PROJECTS } from '../constants';
+import type { Project } from '../types';
+
+const TiltCard: React.FC<{ project: Project }> = ({ project }) => {
+  const [transform, setTransform] = useState<string>('');
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    const rx = (-py * 6).toFixed(2);
+    const ry = (px * 6).toFixed(2);
+    setTransform(`perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`);
+  };
+
+  const handleMouseLeave = () => {
+    setTransform('');
+  };
+
+  return (
+    <motion.article
+      initial={{ opacity: 0.2, y: 12 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.1 }}
+      transition={{ duration: 0.35 }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{
+        transform: transform || undefined,
+        transition: transform
+          ? 'transform 80ms ease-out, border-color 180ms ease'
+          : 'transform 220ms ease-out, border-color 180ms ease',
+        willChange: transform ? 'transform' : undefined,
+      }}
+      className="flex flex-col p-6 bg-surface rounded-xl border border-border hover:border-accent space-y-4"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <h3 className="text-base font-bold text-ink leading-snug">
+          {project.title}
+        </h3>
+        <a
+          href={project.link}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`View ${project.title} repository on GitHub`}
+          className="p-1.5 text-muted hover:text-accent bg-bg rounded-lg border border-border hover:border-accent transition-colors shrink-0"
+        >
+          <ExternalLink size={15} aria-hidden="true" />
+        </a>
+      </div>
+
+      <p className="text-sm text-muted leading-relaxed">{project.description}</p>
+
+      <ul className="space-y-1.5 text-sm text-ink/90 list-disc pl-4 flex-grow">
+        {project.achievements.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+
+      <div className="flex flex-wrap gap-1.5 pt-2">
+        {project.tags.map((tag) => (
+          <span
+            key={tag}
+            className="font-mono px-2 py-0.5 bg-bg text-muted text-[11px] font-medium rounded border border-border"
+          >
+            {tag}
+          </span>
+        ))}
+      </div>
+    </motion.article>
+  );
+};
 
 const OtherProjects: React.FC = () => {
   return (
@@ -21,50 +93,7 @@ const OtherProjects: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {OTHER_PROJECTS.map((project) => (
-            <motion.article
-              key={project.title}
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.35 }}
-              className="flex flex-col p-6 bg-surface rounded-xl border border-border space-y-4"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="text-base font-bold text-ink leading-snug">
-                  {project.title}
-                </h3>
-                <a
-                  href={project.link}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`View ${project.title} repository on GitHub`}
-                  className="p-1.5 text-muted hover:text-accent bg-bg rounded-lg border border-border hover:border-accent transition-colors shrink-0"
-                >
-                  <ExternalLink size={15} aria-hidden="true" />
-                </a>
-              </div>
-
-              <p className="text-sm text-muted leading-relaxed">
-                {project.description}
-              </p>
-
-              <ul className="space-y-1.5 text-sm text-ink/90 list-disc pl-4 flex-grow">
-                {project.achievements.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-
-              <div className="flex flex-wrap gap-1.5 pt-2">
-                {project.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="font-mono px-2 py-0.5 bg-bg text-muted text-[11px] font-medium rounded border border-border"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </motion.article>
+            <TiltCard key={project.title} project={project} />
           ))}
         </div>
       </div>

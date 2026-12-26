@@ -2,9 +2,17 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { ExternalLink } from 'lucide-react';
 import { FEATURED_PROJECTS } from '../constants';
-import { ContribDiagram, OrcaDiagram } from './ArchitectureDiagrams';
+import { CONTRIB_ARCH, ORCA_ARCH } from '../data/architectureGraphs';
+import InteractiveArchitecture from './InteractiveArchitecture';
+import ContribSearchDemo from './ContribSearchDemo';
+import OrcaScheduleCompare from './OrcaScheduleCompare';
+import CountUpMetric from './CountUpMetric';
 
-const FeaturedProjects: React.FC = () => {
+interface FeaturedProjectsProps {
+  isDarkMode: boolean;
+}
+
+const FeaturedProjects: React.FC<FeaturedProjectsProps> = ({ isDarkMode }) => {
   return (
     <section
       id="projects"
@@ -25,11 +33,11 @@ const FeaturedProjects: React.FC = () => {
             <motion.article
               key={project.id}
               id={`project-${project.id}`}
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true, amount: 0.1 }}
+              initial={{ opacity: 0.2, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.05 }}
               transition={{ duration: 0.35 }}
-              className="p-6 md:p-8 bg-surface rounded-xl border border-border space-y-7 scroll-mt-24"
+              className="p-6 md:p-8 bg-surface rounded-xl border border-border hover:border-accent hover:-translate-y-0.5 transition-all duration-200 space-y-7 scroll-mt-24"
             >
               {/* Header */}
               <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
@@ -51,7 +59,7 @@ const FeaturedProjects: React.FC = () => {
                 </a>
               </div>
 
-              {/* Metrics with explicit qualifiers */}
+              {/* Metrics with explicit qualifiers + count-up */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {project.metrics.map((metric) => (
                   <div
@@ -59,9 +67,10 @@ const FeaturedProjects: React.FC = () => {
                     className="p-4 rounded-xl bg-bg border border-border"
                   >
                     <div className="flex items-baseline gap-2.5">
-                      <span className="font-mono text-2xl md:text-3xl font-semibold text-accent">
-                        {metric.value}
-                      </span>
+                      <CountUpMetric
+                        value={metric.value}
+                        className="font-mono text-2xl md:text-3xl font-semibold text-accent"
+                      />
                       <span className="text-sm font-semibold text-ink">
                         {metric.label}
                       </span>
@@ -73,8 +82,8 @@ const FeaturedProjects: React.FC = () => {
                 ))}
               </div>
 
-              {/* Problem / Approach / Result */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Problem / Approach */}
+              <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.45fr] gap-6">
                 <div className="space-y-2">
                   <h4 className="font-mono text-xs font-medium uppercase tracking-wider text-accent">
                     Problem
@@ -94,28 +103,24 @@ const FeaturedProjects: React.FC = () => {
                     ))}
                   </ul>
                 </div>
-
-                <div className="space-y-2">
-                  <h4 className="font-mono text-xs font-medium uppercase tracking-wider text-accent">
-                    Result
-                  </h4>
-                  <p className="text-sm text-ink/90 leading-relaxed">
-                    {project.result}
-                  </p>
-                </div>
               </div>
 
-              {/* Architecture Diagram */}
+              {/* Interactive Architecture Diagram */}
               <div className="space-y-2">
                 <h4 className="font-mono text-xs font-medium uppercase tracking-wider text-accent">
                   Architecture
                 </h4>
-                {project.id === 'contrib' ? (
-                  <ContribDiagram alt={project.diagramAlt} />
-                ) : (
-                  <OrcaDiagram alt={project.diagramAlt} />
-                )}
+                <InteractiveArchitecture
+                  graph={project.id === 'contrib' ? CONTRIB_ARCH : ORCA_ARCH}
+                />
               </div>
+
+              {/* Project-specific interactive demos */}
+              {project.id === 'contrib' ? (
+                <ContribSearchDemo isDarkMode={isDarkMode} />
+              ) : (
+                <OrcaScheduleCompare />
+              )}
 
               {/* Stack */}
               <div className="flex flex-wrap gap-2">

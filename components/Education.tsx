@@ -14,13 +14,13 @@ const Education: React.FC = () => {
         </h2>
 
         <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.35 }}
           className="grid grid-cols-1 lg:grid-cols-5 gap-6"
         >
-          <div className="lg:col-span-2 p-6 bg-surface rounded-xl border border-border space-y-2.5">
+          <div className="lg:col-span-2 p-6 bg-surface rounded-xl border border-border hover:border-accent hover:-translate-y-0.5 transition-all duration-200 space-y-2.5">
             <h3 className="font-mono text-xs font-medium uppercase tracking-wider text-accent">
               Education
             </h3>
@@ -33,7 +33,7 @@ const Education: React.FC = () => {
             </p>
           </div>
 
-          <div className="lg:col-span-3 p-6 bg-surface rounded-xl border border-border space-y-3">
+          <div className="lg:col-span-3 p-6 bg-surface rounded-xl border border-border hover:border-accent hover:-translate-y-0.5 transition-all duration-200 space-y-3">
             <h3 className="font-mono text-xs font-medium uppercase tracking-wider text-accent">
               Certifications
             </h3>
