@@ -52,7 +52,7 @@ const ContribSearchDemo: React.FC<ContribSearchDemoProps> = ({ isDarkMode }) => 
         <h4 className="font-mono text-xs font-medium uppercase tracking-wider text-accent">
           Try the search
         </h4>
-        <span className="font-mono text-[10px] text-muted">
+        <span className="font-mono text-[11px] text-muted">
           Simplified browser demo, not the full engine
         </span>
       </div>
@@ -88,7 +88,7 @@ const ContribSearchDemo: React.FC<ContribSearchDemoProps> = ({ isDarkMode }) => 
                 key={example}
                 type="button"
                 onClick={() => setQuery(example)}
-                className={`font-mono text-[11px] px-2.5 py-1 rounded-md border transition-colors ${
+                className={`min-h-[44px] md:min-h-0 font-mono text-[11px] px-3 md:px-2.5 py-1.5 md:py-1 rounded-md border transition-colors ${
                   query === example
                     ? 'bg-accent-soft border-accent text-accent'
                     : 'bg-surface border-border text-muted hover:text-ink hover:border-accent'
@@ -116,7 +116,7 @@ const ContribSearchDemo: React.FC<ContribSearchDemoProps> = ({ isDarkMode }) => 
             />
           </Suspense>
         ) : (
-          <div className="rounded-lg border border-border bg-surface px-3 py-2 font-mono text-[10px] text-muted flex flex-wrap items-center justify-between gap-2">
+          <div className="rounded-lg border border-border bg-surface px-3 py-2 font-mono text-[11px] text-muted flex flex-wrap items-center justify-between gap-2">
             <span>BM25 over 8 real files from AkibDa/Contrib (top 5 ranked below)</span>
             <span>3D card view pauses off screen / on mobile</span>
           </div>
@@ -132,22 +132,22 @@ const ContribSearchDemo: React.FC<ContribSearchDemoProps> = ({ isDarkMode }) => 
             results.map((item) => (
               <div
                 key={item.file.id}
-                className="p-3 rounded-lg bg-surface border border-border space-y-1"
+                className="p-3 rounded-lg bg-surface border border-border space-y-1 min-w-0 overflow-hidden"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-accent-soft text-accent">
+                <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-accent-soft text-accent shrink-0">
                       #{item.rank}
                     </span>
-                    <span className="font-mono text-xs font-semibold text-ink">
+                    <span className="font-mono text-xs font-semibold text-ink break-all min-w-0">
                       {item.file.path}
                     </span>
                   </div>
-                  <span className="font-mono text-[10px] text-muted">
+                  <span className="font-mono text-[11px] text-muted shrink-0">
                     BM25 {item.score}
                   </span>
                 </div>
-                <p className="text-xs text-muted leading-relaxed">
+                <p className="text-xs text-muted leading-relaxed [overflow-wrap:anywhere]">
                   {highlightSnippet(item.file.snippet, item.matchedTerms)}
                 </p>
               </div>

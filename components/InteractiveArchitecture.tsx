@@ -201,7 +201,7 @@ const InteractiveArchitecture: React.FC<InteractiveArchitectureProps> = ({
           <button
             type="button"
             onClick={handlePlayToggle}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent text-accent-fg text-xs font-semibold hover:opacity-90 transition-opacity"
+            className="min-h-[44px] md:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent text-accent-fg text-xs font-semibold hover:opacity-90 transition-opacity"
           >
             {isPlaying ? (
               <>
@@ -218,7 +218,7 @@ const InteractiveArchitecture: React.FC<InteractiveArchitectureProps> = ({
             type="button"
             onClick={handlePrev}
             aria-label={`Previous step in ${graph.title}`}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-bg text-ink border border-border text-xs font-medium hover:border-accent transition-colors"
+            className="min-h-[44px] md:min-h-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-bg text-ink border border-border text-xs font-medium hover:border-accent transition-colors"
           >
             <ChevronLeft size={14} aria-hidden="true" /> Prev
           </button>
@@ -227,7 +227,7 @@ const InteractiveArchitecture: React.FC<InteractiveArchitectureProps> = ({
             type="button"
             onClick={handleNext}
             aria-label={`Next step in ${graph.title}`}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-bg text-ink border border-border text-xs font-medium hover:border-accent transition-colors"
+            className="min-h-[44px] md:min-h-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-bg text-ink border border-border text-xs font-medium hover:border-accent transition-colors"
           >
             Next <ChevronRight size={14} aria-hidden="true" />
           </button>
@@ -236,13 +236,13 @@ const InteractiveArchitecture: React.FC<InteractiveArchitectureProps> = ({
             type="button"
             onClick={handleReset}
             aria-label={`Reset ${graph.title}`}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-bg text-muted border border-border text-xs font-medium hover:text-ink hover:border-accent transition-colors"
+            className="min-h-[44px] md:min-h-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-bg text-muted border border-border text-xs font-medium hover:text-ink hover:border-accent transition-colors"
           >
             <RotateCcw size={12} aria-hidden="true" /> Reset
           </button>
         </div>
 
-        <span className="font-mono text-[10px] text-muted">
+        <span className="font-mono text-[11px] text-muted">
           Click any node · Illustration, not benchmark data
         </span>
       </div>
@@ -402,19 +402,19 @@ const InteractiveArchitecture: React.FC<InteractiveArchitectureProps> = ({
               );
             })}
           </svg>
-          <figcaption className="font-mono text-[9.5px] text-muted pt-2">
+          <figcaption className="font-mono text-[11px] text-muted pt-2">
             {graph.sourceNote}
           </figcaption>
         </figure>
 
         {/* Mobile vertical stacked flow */}
-        <div className="md:hidden rounded-xl border border-border bg-bg p-3 space-y-2">
+        <div className="md:hidden rounded-xl border border-border bg-bg p-3 space-y-2.5">
           {columns.map((col, colIndex) => (
             <div key={col.index} className="space-y-1.5">
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted">
                 {col.label}
               </p>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {col.nodes.map((node) => {
                   const isSelected = selectedId === node.id;
                   const isHighlighted = highlighted
@@ -429,7 +429,7 @@ const InteractiveArchitecture: React.FC<InteractiveArchitectureProps> = ({
                       type="button"
                       onClick={() => handleSelectNode(node.id)}
                       aria-pressed={isSelected}
-                      className={`px-2.5 py-1.5 rounded-lg border text-left transition-all ${
+                      className={`min-h-[44px] px-3 py-2 rounded-lg border text-left transition-all ${
                         isRule ? 'border-dashed' : 'border-solid'
                       } ${
                         isSelected || isHighlighted
@@ -440,7 +440,7 @@ const InteractiveArchitecture: React.FC<InteractiveArchitectureProps> = ({
                       <span className="block font-mono text-[11px] font-semibold leading-tight">
                         {node.label}
                       </span>
-                      <span className="block font-mono text-[9px] text-muted leading-tight mt-0.5">
+                      <span className="block font-mono text-[11px] text-muted leading-tight mt-0.5">
                         {node.sublabel}
                       </span>
                     </button>
@@ -454,7 +454,7 @@ const InteractiveArchitecture: React.FC<InteractiveArchitectureProps> = ({
               )}
             </div>
           ))}
-          <p className="font-mono text-[9px] text-muted pt-1">{graph.sourceNote}</p>
+          <p className="font-mono text-[11px] text-muted pt-1">{graph.sourceNote}</p>
         </div>
 
         {/* Side detail panel */}

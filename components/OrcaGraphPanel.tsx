@@ -21,6 +21,10 @@ class GraphErrorBoundary extends React.Component<
     return { hasError: true };
   }
 
+  componentDidCatch(error: Error) {
+    console.warn('[OrcaGraphPanel] 3D graph failed to mount; showing SVG fallback.', error);
+  }
+
   render() {
     if (this.state.hasError) {
       return this.props.fallback;
@@ -38,7 +42,7 @@ const OrcaGraphPanel: React.FC<OrcaGraphPanelProps> = ({ isDarkMode }) => {
   const { isActive, markFailed } = useWebGLSlot('hero-orca', wrapperRef);
 
   return (
-    <div ref={wrapperRef} className="w-full">
+    <div ref={wrapperRef} className="w-full" data-robot-avoid="true">
       {!isActive ? (
         <OrcaGraphStatic />
       ) : (

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Mail, Linkedin, Github, ExternalLink } from 'lucide-react';
 import { PERSONAL_INFO } from '../constants';
+import BorderFill from './BorderFill';
 
 const Footer: React.FC = () => {
   return (
@@ -12,31 +13,37 @@ const Footer: React.FC = () => {
             AI Engineer focused on multi-agent systems, code search, and measurable evaluation in Python.
           </p>
           <div className="flex gap-2 pt-1">
-            <a
-              href={`mailto:${PERSONAL_INFO.email}`}
-              aria-label="Send email"
-              className="p-2 bg-surface border border-border hover:border-accent hover:text-accent rounded-lg transition-colors text-muted"
-            >
-              <Mail size={16} aria-hidden="true" />
-            </a>
-            <a
-              href={PERSONAL_INFO.linkedin}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="LinkedIn profile"
-              className="p-2 bg-surface border border-border hover:border-accent hover:text-accent rounded-lg transition-colors text-muted"
-            >
-              <Linkedin size={16} aria-hidden="true" />
-            </a>
-            <a
-              href={PERSONAL_INFO.github}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="GitHub profile"
-              className="p-2 bg-surface border border-border hover:border-accent hover:text-accent rounded-lg transition-colors text-muted"
-            >
-              <Github size={16} aria-hidden="true" />
-            </a>
+            <BorderFill radius={8} className="rounded-lg bg-surface border border-border inline-flex">
+              <a
+                href={`mailto:${PERSONAL_INFO.email}`}
+                aria-label="Send email"
+                className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 p-2 hover:text-accent rounded-lg transition-colors text-muted inline-flex items-center justify-center"
+              >
+                <Mail size={16} aria-hidden="true" />
+              </a>
+            </BorderFill>
+            <BorderFill radius={8} className="rounded-lg bg-surface border border-border inline-flex">
+              <a
+                href={PERSONAL_INFO.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="LinkedIn profile"
+                className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 p-2 hover:text-accent rounded-lg transition-colors text-muted inline-flex items-center justify-center"
+              >
+                <Linkedin size={16} aria-hidden="true" />
+              </a>
+            </BorderFill>
+            <BorderFill radius={8} className="rounded-lg bg-surface border border-border inline-flex">
+              <a
+                href={PERSONAL_INFO.github}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="GitHub profile"
+                className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 p-2 hover:text-accent rounded-lg transition-colors text-muted inline-flex items-center justify-center"
+              >
+                <Github size={16} aria-hidden="true" />
+              </a>
+            </BorderFill>
           </div>
         </div>
 

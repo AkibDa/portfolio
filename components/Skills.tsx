@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import { SKILL_CATEGORIES } from '../constants';
 import { SKILL_LINKS } from '../data/skillsLinks';
 import { useWebGLSlot } from './WebGLManager';
+import SkillIcon from './SkillIcon';
+import BorderFill from './BorderFill';
 
 const LazySkillsCluster3D = React.lazy(() => import('./SkillsCluster3D'));
 
@@ -48,15 +50,15 @@ const Skills: React.FC<SkillsProps> = ({ isDarkMode }) => {
           </p>
         </div>
 
-        {/* Rotatable 3D cluster (only renders when visible active WebGL slot on desktop) */}
+        {/* Rotatable 3D icon cluster (desktop WebGL slot only) */}
         <div
           ref={slotRef}
-          className={canUse3D ? 'hidden md:block min-h-[290px]' : 'hidden'}
+          className={canUse3D ? 'hidden md:block min-h-[390px]' : 'hidden'}
         >
           {isActive ? (
             <Suspense
               fallback={
-                <div className="h-[290px] rounded-xl border border-border bg-surface flex items-center justify-center font-mono text-xs text-muted">
+                <div className="h-[390px] rounded-xl border border-border bg-surface flex items-center justify-center font-mono text-xs text-muted">
                   Loading 3D skill cluster…
                 </div>
               }
@@ -70,7 +72,7 @@ const Skills: React.FC<SkillsProps> = ({ isDarkMode }) => {
               />
             </Suspense>
           ) : (
-            <div className="h-[290px] rounded-xl border border-border bg-surface flex items-center justify-center font-mono text-xs text-muted">
+            <div className="h-[390px] rounded-xl border border-border bg-surface flex items-center justify-center font-mono text-xs text-muted">
               3D skill cluster pauses while another canvas is active
             </div>
           )}
@@ -80,21 +82,28 @@ const Skills: React.FC<SkillsProps> = ({ isDarkMode }) => {
         {selectedSkill && matches.length > 0 && (
           <div
             aria-live="polite"
+            data-robot-avoid="true"
             className="p-4 rounded-xl bg-accent-soft border border-accent flex flex-wrap items-center justify-between gap-3"
           >
             <div className="space-y-1">
-              <p className="font-mono text-xs font-semibold text-accent">
+              <p className="font-mono text-xs font-semibold text-accent inline-flex items-center gap-1.5">
+                <SkillIcon name={selectedSkill} size={13} />
                 {selectedSkill} — used in:
               </p>
               <div className="flex flex-wrap gap-2">
                 {matches.map((ref) => (
-                  <a
+                  <BorderFill
                     key={`${selectedSkill}-${ref.id}`}
-                    href={ref.href}
-                    className="font-mono text-xs px-2.5 py-1 rounded-md bg-surface border border-border text-ink hover:border-accent hover:text-accent transition-colors"
+                    radius={6}
+                    className="rounded-md bg-surface border border-border inline-flex"
                   >
-                    {ref.label}
-                  </a>
+                    <a
+                      href={ref.href}
+                      className="font-mono text-xs px-2.5 py-1 text-ink hover:text-accent transition-colors rounded-md"
+                    >
+                      {ref.label}
+                    </a>
+                  </BorderFill>
                 ))}
               </div>
             </div>
@@ -109,18 +118,21 @@ const Skills: React.FC<SkillsProps> = ({ isDarkMode }) => {
           </div>
         )}
 
-        {/* Plain grouped list — always visible */}
+        {/* Plain grouped list with real icons and progressive border fill */}
         <motion.div
           initial={{ opacity: 0.25, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.1 }}
+          viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.35 }}
+          data-robot-avoid="true"
           className="grid grid-cols-1 md:grid-cols-2 gap-4"
         >
           {SKILL_CATEGORIES.map((category) => (
-            <div
+            <BorderFill
               key={category.title}
-              className="p-5 bg-surface rounded-xl border border-border hover:border-accent transition-colors duration-200 space-y-2.5"
+              radius={12}
+              data-robot-avoid="true"
+              className="p-5 bg-surface rounded-xl border border-border space-y-2.5"
             >
               <h3 className="font-mono text-xs font-medium uppercase tracking-wider text-accent">
                 {category.title}
@@ -133,30 +145,40 @@ const Skills: React.FC<SkillsProps> = ({ isDarkMode }) => {
                     return (
                       <span
                         key={skill}
-                        className="text-sm px-2.5 py-1 rounded-md bg-bg text-muted border border-border cursor-default"
+                        data-robot-avoid="true"
+                        className="inline-flex items-center gap-1.5 text-sm px-2.5 py-1 rounded-md bg-bg text-muted border border-border cursor-default"
                       >
+                        <SkillIcon name={skill} size={13} />
                         {skill}
                       </span>
                     );
                   }
                   return (
-                    <button
+                    <BorderFill
                       key={skill}
-                      type="button"
-                      onClick={() => handleToggle(skill)}
-                      aria-pressed={isSelected}
-                      className={`text-sm px-2.5 py-1 rounded-md border font-medium transition-colors ${
+                      radius={6}
+                      data-robot-avoid="true"
+                      className={`inline-flex rounded-md border ${
                         isSelected
                           ? 'bg-accent text-accent-fg border-accent'
-                          : 'bg-surface text-ink border-accent/45 hover:border-accent hover:bg-accent-soft'
+                          : 'bg-surface text-ink border-accent/45 hover:bg-accent-soft'
                       }`}
                     >
-                      {skill}
-                    </button>
+                      <button
+                        type="button"
+                        data-robot-avoid="true"
+                        onClick={() => handleToggle(skill)}
+                        aria-pressed={isSelected}
+                        className="min-h-[44px] md:min-h-0 inline-flex items-center gap-1.5 text-sm px-3 md:px-2.5 py-1 font-medium rounded-md transition-colors"
+                      >
+                        <SkillIcon name={skill} size={13} />
+                        {skill}
+                      </button>
+                    </BorderFill>
                   );
                 })}
               </div>
-            </div>
+            </BorderFill>
           ))}
         </motion.div>
       </div>
